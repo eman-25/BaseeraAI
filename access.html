@@ -35,59 +35,65 @@
     }
 
     /* Sticky Top Navbar matching BaseeraAI landing page */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.85rem 5%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 84px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgba(247, 251, 253, 0.96);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid #dce8eea8;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      text-decoration: none;
-      color: var(--text-main);
-    }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
 
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-    }
+.brand-logo {
+  width: 132px;
+  height: 78px;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
 
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
+html[dir="rtl"] .brand-logo,
+body[dir="rtl"] .brand-logo {
+  object-position: right center;
+}
 
-    .brand-text strong {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--navy-dark);
-    }
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
 
-    .brand-text span {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-family: 'Inter', sans-serif;
-      font-weight: 600;
-    }
+.brand-text strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #071a2b;
+}
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
+.brand-text span {
+  font-size: 0.75rem;
+  color: #647b8d;
+  font-weight: 700;
+}
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
     .btn-outline {
       background: #fff;
       color: var(--text-main);
@@ -382,26 +388,24 @@
 </head>
 <body>
 
-  <!-- Top Navbar -->
-  <header class="navbar">
-    <a href="index.html" class="brand">
-      <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BaseeraAI Logo">
-        <circle cx="32" cy="32" r="28" fill="#071925"/>
-        <path d="M12 32C17.5 22.5 24.5 18 32 18C39.5 18 46.5 22.5 52 32C46.5 41.5 39.5 46 32 46C24.5 46 17.5 41.5 12 32Z" stroke="#5ce1d6" stroke-width="3.2" fill="#0e2a3b"/>
-        <circle cx="32" cy="32" r="8" fill="#5ce1d6"/>
-        <circle cx="32" cy="32" r="3.5" fill="#071925"/>
-      </svg>
-      <div class="brand-text">
-        <strong id="brandAr">بَصيرة</strong>
-        <span>BaseeraAI</span>
-      </div>
-    </a>
+<!-- Top Navbar -->
+<header class="navbar" id="topNavbar">
+  <a href="index.html" class="brand" aria-label="BaseeraAI home">
+    <img
+      src="assets/baseeraai-logo.png"
+      alt="بَصيرة | BaseeraAI"
+      class="brand-logo"
+      onerror="this.style.display='none';"
+    />
+  </a>
 
-    <div class="nav-actions">
-      <a href="index.html" class="btn-outline" id="backHomeBtn">العودة للرئيسية</a>
-      <button type="button" class="btn-outline" id="langToggleBtn">English</button>
-    </div>
-  </header>
+  <div class="nav-actions">
+    <a href="index.html" class="btn-outline" id="backHomeBtn">العودة للرئيسية</a>
+    <button type="button" class="btn-outline" id="langToggleBtn">English</button>
+  </div>
+</header>
+
+
 
   <!-- Main Content -->
   <main class="main-wrap">

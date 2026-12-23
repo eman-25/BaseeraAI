@@ -1,16 +1,11 @@
-"""Customer Retention Intelligence - Streamlit app (BaseeraAI | بَصيرة).
-Features:
-- Sticky Top Navbar matching the BaseeraAI landing page (logo, navigation, language toggle).
-- Seamless query-parameter intake from access.html (?confirmed=1&lang=ar|en&email=...&name=...).
-- Full Arabic (RTL) and English (LTR) localization across the UI.
-- Creative Executive Brief, Top-20% revenue risk concentration metric, and prioritized action cards.
-"""
+"""Customer Retention Intelligence - Streamlit app (BaseeraAI | بَصيرة)."""
+import base64
 import json
+import os
 from pathlib import Path
 
 import altair as alt
 import joblib
-import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -21,10 +16,27 @@ from churn_lib import ADDON_SERVICES, AUTOPAY_METHODS
 BASE_DIR = Path(__file__).resolve().parent
 ART = BASE_DIR / "artifacts"
 MODELS_DIR = BASE_DIR / "models"
+ASSETS_DIR = BASE_DIR / "assets"
 
-NAVY, TEAL, CORAL, GOLD, GREY, INK = "#071a2b", "#08b7c7", "#E76F51", "#E9C46A", "#8D99AE", "#10283d"
+NAVY, TEAL, CYAN, CORAL, GOLD, INK = "#071a2b", "#08b7c7", "#43d7e6", "#E76F51", "#E9C46A", "#10283d"
 HOME, ANALYZE, SINGLE, WATCH, PROFILE = "home", "analyze", "single", "watch", "profile"
 TIER_COLORS = alt.Scale(domain=["High", "Medium", "Low"], range=[CORAL, GOLD, TEAL])
+
+# رابط صفحة الاندكس (يمكن ضبطه في .streamlit/secrets.toml أو متغيرات البيئة)
+try:
+    INDEX_URL = st.secrets.get("BASEERA_INDEX_URL", None) or os.getenv("BASEERA_INDEX_URL", "index.html")
+except Exception:
+    INDEX_URL = os.getenv("BASEERA_INDEX_URL", "index.html")
+
+
+def logo_data_uri(path: Path):
+    if not path.exists():
+        return None
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
+
+
+LOGO_URI = logo_data_uri(ASSETS_DIR / "baseeraai-logo.png")
 
 st.set_page_config(
     page_title="بَصيرة | BaseeraAI",
@@ -54,9 +66,9 @@ if "industry" not in st.session_state:
 if "watchlist" not in st.session_state:
     st.session_state.watchlist = []
 if "profile_name" not in st.session_state:
-    st.session_state.profile_name = _qp_name if _qp_name else "Demo User"
+    st.session_state.profile_name = _qp_name.strip() if _qp_name else "Demo User"
 if "profile_email" not in st.session_state:
-    st.session_state.profile_email = _qp_email if _qp_email else "—"
+    st.session_state.profile_email = _qp_email.strip() if _qp_email else "—"
 
 # -----------------------------------------------------------------------------
 # Localization Dictionary (English & Arabic)
@@ -69,23 +81,32 @@ LANG = {
         "single": "Single Customer",
         "watch": "Watchlist",
         "profile": "Profile",
+        "exit": "Exit",
         "lang_toggle": "العربية",
         "hero_badge": "CUSTOMER INTELLIGENCE • POWERED BY AI",
-        "hero_title": "See the signals. <span>Understand your customers.</span>",
+        "hero_title": "See the signals.<br><span class='accent'>Understand your customers.</span>",
         "hero_desc": "BaseeraAI turns customer data into clearer insight—helping teams identify churn risk, understand behavioural patterns, and make more informed retention decisions.",
         "confirmed": "Your access has been confirmed. Welcome to the active BaseeraAI workspace.",
-        "cta_analyze": "Analyze my data",
+        "cta_analyze": "Analyze my data ↗",
         "cta_demo": "See a live demo",
+        "dash_title": "Customer overview",
+        "dash_live": "● LIVE INSIGHT",
+        "dash_label": "Customer intelligence snapshot",
+        "dash_sub": "From data to decisions",
+        "dash_m1": "Discover risk",
+        "dash_m2": "Understand why",
+        "dash_m3": "Take action",
         "how_title": "How it works",
+        "trust_text": "Baseera means insight: the ability to understand what the data may be telling us. AI outputs are estimates—not guarantees or proof of causation—and should be reviewed by people before decisions are made.",
         "pillars": [
-            ("Foresight | Early signals", "Spot customers at risk before they leave so teams can act on time."),
-            ("Clarity | Understand drivers", "Explore factors linked to behavior: contract, billing, tenure, and services."),
-            ("Action | Retention priorities", "Turn risk signals into prioritised actions ready to test and measure."),
+            ("Foresight | Early signals", "Identify customers with elevated churn-risk estimates early, so teams can prioritise timely follow-up."),
+            ("Clarity | Understand drivers", "Explore factors associated with customer behaviour, including contract, billing, tenure, and services."),
+            ("Action | Retention priorities", "Turn risk signals into prioritised retention actions that teams can review, test, measure, and refine."),
         ],
         "steps": [
-            ("Upload", "Drop in a CSV or Excel file. Columns are matched automatically."),
-            ("Analyze", "One click to score every customer using your history or built-in model."),
-            ("Act", "Get an executive brief, revenue projections, and a ranked action list."),
+            ("Provide your data", "Upload a supported CSV or Excel file inside the workspace."),
+            ("Explore customer risk", "Review churn-risk estimates, segments, and model evaluation where labels are available."),
+            ("Prioritise next steps", "Organise follow-ups, monitor selected accounts, and export results."),
         ],
         "analyze_title": "Analyze your customer data",
         "analyze_sub": "Step 1 Upload  →  Step 2 Review column matching  →  Step 3 Click Analyze",
@@ -116,11 +137,11 @@ LANG = {
         "watch_title": "Customer Watchlist",
         "watch_sub": "Monitor selected accounts and revisit their latest available assessment.",
         "profile_title": "Session Profile",
+        "profile_sub": "Active workspace identity for the current session.",
         "profile_note": "Demo access is local to this Streamlit session; connect an identity provider before production deployment.",
         "industry": "Business category",
         "currency": "Currency label",
-        "story": "About Baseera & Trust",
-        "story_text": "Baseera means deep insight. BaseeraAI turns customer data into evidence-led signals. Outputs are probability estimates, not guarantees or proof of causation, and should be reviewed by humans.",
+        "footer_right": "Evidence-led customer intelligence. Human-reviewed decisions.",
     },
     "العربية": {
         "brand_sub": "BaseeraAI",
@@ -129,23 +150,32 @@ LANG = {
         "single": "عميل واحد",
         "watch": "المتابعة",
         "profile": "الحساب",
+        "exit": "خروج",
         "lang_toggle": "English",
         "hero_badge": "ذكاء العملاء • مدعوم بالذكاء الاصطناعي",
-        "hero_title": "اقرأ المؤشرات. <span>وافهم عملاءك بعمق.</span>",
+        "hero_title": "اقرأ المؤشرات.<br><span class='accent'>وافهم عملاءك بعمق.</span>",
         "hero_desc": "تحوّل بصيرة بيانات العملاء إلى رؤى أوضح؛ فتساعد الفرق على اكتشاف مخاطر فقدان العملاء، وفهم أنماط سلوكهم، واتخاذ قرارات أكثر وعياً لتعزيز الاحتفاظ بهم.",
         "confirmed": "تم تأكيد دخولك بنجاح. أهلاً بك في مساحة عمل بَصيرة.",
-        "cta_analyze": "ابدأ تحليل بياناتي",
+        "cta_analyze": "ابدأ تحليل بياناتي ↗",
         "cta_demo": "جرّب بيانات توضيحية",
-        "how_title": "كيف تعمل المنصة؟",
+        "dash_title": "نظرة عامة على العملاء",
+        "dash_live": "● LIVE INSIGHT",
+        "dash_label": "ملخص ذكاء العملاء",
+        "dash_sub": "من البيانات إلى القرارات",
+        "dash_m1": "اكتشاف المخاطر",
+        "dash_m2": "فهم الأسباب",
+        "dash_m3": "اتخاذ الإجراء",
+        "how_title": "خطوات واضحة من رفع البيانات إلى اتخاذ القرار",
+        "trust_text": "تعني بصيرة عمق الفهم والقدرة على قراءة ما قد تكشفه البيانات. مخرجات الذكاء الاصطناعي تقديرات وليست ضمانات أو إثباتاً لعلاقة سببية، ويجب أن تخضع للمراجعة البشرية قبل اتخاذ القرارات.",
         "pillars": [
-            ("رؤية استباقية | مؤشرات مبكرة", "اكتشف العملاء المعرضين للمغادرة مبكراً لترتيب المتابعة في الوقت المناسب."),
-            ("وضوح | فهم العوامل", "استكشف العوامل المرتبطة بالسلوك مثل العقود والفواتير ومدة الاشتراك."),
-            ("إجراء | أولويات الاحتفاظ", "حوّل مؤشرات المخاطر إلى إجراءات عملية قابلة للقياس والاختبار."),
+            ("رؤية استباقية | مؤشرات مبكرة", "اكتشف العملاء الذين تشير البيانات إلى ارتفاع مخاطر فقدانهم، لترتيب المتابعة في الوقت المناسب."),
+            ("وضوح | فهم العوامل", "استكشف العوامل المرتبطة بسلوك العملاء، بما فيها العقود والفواتير ومدة الاشتراك والخدمات."),
+            ("إجراء | أولويات الاحتفاظ", "حوّل مؤشرات المخاطر إلى إجراءات احتفاظ مرتبة يمكن للفرق مراجعتها واختبارها وقياسها وتحسينها."),
         ],
         "steps": [
-            ("ارفع بياناتك", "ارفع ملف CSV أو Excel وسيتم ربط الأعمدة تلقائياً."),
-            ("حلّل المخاطر", "بضغطة واحدة يقيّم النموذج كل عميل ويحسب احتمالية المغادرة."),
-            ("اتخذ القرار", "احصل على ملخص تنفيذي وتوقعات مالية وقائمة إجراءات مرتبة."),
+            ("أدخل بياناتك", "ارفع ملف بيانات العملاء بصيغة CSV أو Excel داخل مساحة العمل."),
+            ("استكشف مخاطر العملاء", "راجع تقديرات مخاطر فقدان العملاء وشرائح العملاء وتقييم النموذج عند توفر النتائج الفعلية."),
+            ("حدّد الخطوات التالية", "نظّم المتابعات وراقب الحسابات المختارة وصدّر النتائج بعد كل تحديث."),
         ],
         "analyze_title": "تحليل بيانات العملاء",
         "analyze_sub": "الخطوة 1 رفع الملف  ←  الخطوة 2 مراجعة الأعمدة  ←  الخطوة 3 بدء التحليل",
@@ -176,11 +206,11 @@ LANG = {
         "watch_title": "قائمة المتابعة",
         "watch_sub": "راقب الحسابات المختارة وراجع آخر تقييم للمخاطر.",
         "profile_title": "بيانات الجلسة",
+        "profile_sub": "هوية الجلسة النشطة داخل مساحة عمل بَصيرة.",
         "profile_note": "تسجيل الدخول الحالي محلي للجلسة التجريبية؛ اربط مزود هوية قبل النشر الإنتاجي.",
         "industry": "قطاع الأعمال",
         "currency": "العملة",
-        "story": "قصة بَصيرة والثقة",
-        "story_text": "تعني بصيرة عمق الفهم. تحوّل بَصيرة بيانات العملاء إلى مؤشرات قائمة على الأدلة. المخرجات تقديرات احتمالية وليست ضمانات أو إثباتاً للسببية، وتخضع للمراجعة البشرية.",
+        "footer_right": "ذكاء العملاء المستند إلى الأدلة. والقرار النهائي بمراجعة بشرية.",
     },
 }
 
@@ -201,11 +231,21 @@ def go(page: str):
     st.session_state["nav"] = page
 
 
+def exit_to_index():
+    for k in ("data", "analysis", "analysis_sig", "analysis_demo", "watchlist"):
+        st.session_state.pop(k, None)
+    st.markdown(
+        f'<meta http-equiv="refresh" content="0; url={INDEX_URL}">'
+        f'<script>window.top.location.href = {json.dumps(INDEX_URL)};</script>',
+        unsafe_allow_html=True,
+    )
+
+
 # -----------------------------------------------------------------------------
-# Global Styles (Matching BaseeraAI index.html & access.html)
+# Global Styles (Faithful to index.html)
 # -----------------------------------------------------------------------------
 _dir = "rtl" if is_ar() else "ltr"
-_font = "'Cairo', 'Tahoma', sans-serif" if is_ar() else "'DM Sans', 'Inter', sans-serif"
+_font = "'Cairo', 'Tahoma', Arial, sans-serif" if is_ar() else "'DM Sans', 'Manrope', sans-serif"
 
 st.markdown(f"""
 <style>
@@ -213,66 +253,93 @@ st.markdown(f"""
 
 :root {{
   --navy: #071a2b;
-  --navy-mid: #0b2940;
   --teal: #08b7c7;
   --cyan: #43d7e6;
-  --paper: #f5fafc;
-  --line: #dce8ee;
   --ink: #10283d;
   --muted: #647b8d;
+  --line: #dce8ee;
+  --paper: #f5fafc;
 }}
 
-html, body, [class*="css"], .stMarkdown, [data-testid="stAppViewContainer"] {{
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+  background: var(--paper) !important;
+  color: var(--ink);
   font-family: {_font};
   direction: {_dir};
 }}
 
-[data-testid="stMarkdownContainer"], .stText, label, input, textarea {{
+[data-testid="stMarkdownContainer"], label, input, textarea {{
   text-align: {_dir};
 }}
 
-#MainMenu, footer, [data-testid="stToolbar"], .stAppDeployButton {{
+#MainMenu, footer, [data-testid="stToolbar"], .stAppDeployButton, [data-testid="stDecoration"] {{
   visibility: hidden;
   display: none;
 }}
 
 header[data-testid="stHeader"] {{
   background: transparent;
+  height: 0;
 }}
 
 .block-container {{
-  padding-top: 0.75rem;
-  max-width: 1220px;
+  padding-top: 1.1rem;
+  padding-bottom: 3rem;
+  max-width: 1180px;
 }}
 
-/* Sticky Top Navbar Bar */
-.top-nav-shell {{
+/* Sticky header bar */
+[data-testid="stMainBlockContainer"] > div > div > div[data-testid="stHorizontalBlock"]:first-of-type {{
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 999;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(14px);
-  border: 1px solid #dce8ee;
-  border-radius: 18px;
-  padding: 0.65rem 1.15rem;
-  margin-bottom: 1.2rem;
-  box-shadow: 0 8px 26px rgba(7, 26, 43, 0.06);
+  background: rgba(247, 251, 253, 0.94);
+  backdrop-filter: blur(18px);
+  border: 1px solid #dce8eea8;
+  border-radius: 20px;
+  padding: 0.55rem 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 8px 30px rgba(8, 40, 61, 0.08);
+  align-items: center;
 }}
 
-.nav-brand {{
+[data-testid="stHorizontalBlock"]:first-of-type .stButton > button {{
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #dce8ee;
+  background: #ffffff;
+  color: #071a2b;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}}
+
+[data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover {{
+  border-color: #08b7c7;
+  transform: translateY(-1px);
+}}
+
+[data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"] {{
+  background: #071a2b;
+  color: #ffffff;
+  border-color: #071a2b;
+}}
+
+.brand-box {{
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
 }}
 
-.nav-brand strong {{
-  font-size: 1.12rem;
+.brand-box strong {{
+  font-size: 1.15rem;
   font-weight: 800;
   color: #071a2b;
   line-height: 1.1;
 }}
 
-.nav-brand small {{
+.brand-box small {{
   display: block;
   font-size: 0.72rem;
   color: #647b8d;
@@ -280,216 +347,232 @@ header[data-testid="stHeader"] {{
   font-family: 'DM Sans', sans-serif;
 }}
 
-/* Hero Banner */
-.hero {{
-  background: radial-gradient(circle at 80% 20%, rgba(11,130,155,0.35), transparent 34%),
-              linear-gradient(120deg, #061827 0%, #0b2940 58%, #0a3b50 100%);
-  padding: 2.5rem 2.7rem;
-  border-radius: 26px;
+.hero-wrap {{
+  background: radial-gradient(circle at 78% 18%, rgba(11, 130, 155, 0.35), transparent 32%),
+              linear-gradient(120deg, #061827 0%, #0b2940 55%, #0a3b50 100%);
+  border-radius: 30px;
+  padding: 2.5rem;
   color: #fff;
+  box-shadow: 0 28px 75px rgba(8, 40, 61, 0.2);
   margin-bottom: 1.4rem;
-  box-shadow: 0 22px 60px rgba(7, 26, 43, 0.16);
 }}
 
-.hero h1 {{
-  font-size: 2.35rem;
+.eyebrow {{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid rgba(108, 229, 237, 0.35);
+  background: rgba(48, 201, 213, 0.14);
+  color: #baf8fb;
+  border-radius: 999px;
+  font-size: 0.76rem;
   font-weight: 800;
-  line-height: 1.22;
-  margin: 0.55rem 0 0.8rem;
+}}
+
+.pulse {{
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ce2d6;
+}}
+
+.hero-wrap h1 {{
+  font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.18;
+  margin: 1rem 0 0.85rem;
   color: #fff;
 }}
 
-.hero h1 span {{
+.hero-wrap h1 .accent {{
   background: linear-gradient(90deg, #50e1e6, #61b7f4);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }}
 
-.hero p {{
-  font-size: 1.05rem;
+.hero-wrap p {{
   color: #d3e6ee;
-  max-width: 760px;
-  margin: 0;
+  font-size: 1.03rem;
   line-height: 1.7;
+  margin: 0;
 }}
 
-.badge {{
-  display: inline-block;
-  background: rgba(67, 215, 230, 0.14);
-  border: 1px solid rgba(108, 229, 237, 0.35);
-  color: #baf8fb;
-  padding: 0.3rem 0.9rem;
+.dash-card {{
+  background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  border: 1px solid rgba(199, 247, 255, 0.24);
+  border-radius: 22px;
+  padding: 1.25rem;
+  box-shadow: 0 24px 60px rgba(2, 14, 27, 0.45);
+}}
+
+.dash-head {{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #eafcff;
+}}
+
+.dash-live {{
+  font-size: 0.68rem;
+  color: #70f1d5;
+  background: rgba(86, 229, 195, 0.14);
+  border: 1px solid rgba(86, 229, 195, 0.35);
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: 3px 9px;
 }}
 
-/* Cards & KPIs */
-.card {{
+.dash-stat {{
+  margin: 0.9rem 0;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+}}
+
+.dash-num {{
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+}}
+
+.dash-bars {{
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 82px;
+  padding-top: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}}
+
+.dash-bar {{
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #5ce3e3, #278bc2);
+}}
+
+.dash-mini {{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 0.85rem;
+}}
+
+.dash-mini div {{
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}}
+
+.dash-mini b {{ display: block; font-size: 0.95rem; color: #fff; }}
+.dash-mini span {{ font-size: 0.68rem; color: #c1d8e2; }}
+
+.surface-card {{
   background: #fff;
-  border: 1px solid #dce8ee;
-  border-radius: 18px;
-  padding: 1.25rem 1.35rem;
-  box-shadow: 0 6px 20px rgba(7, 26, 43, 0.04);
-  min-height: 168px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.35rem 1.45rem;
+  box-shadow: 0 7px 26px rgba(8, 40, 61, 0.05);
+  height: 100%;
 }}
 
-.card:hover {{
-  transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(7, 26, 43, 0.08);
-}}
-
-.card h4 {{
-  margin: 0.4rem 0 0.35rem;
-  color: #071a2b;
-  font-size: 1.02rem;
+.surface-card h4 {{
+  margin: 0.45rem 0 0.35rem;
+  color: var(--navy);
+  font-size: 1.04rem;
   font-weight: 800;
 }}
 
-.card p {{
+.surface-card p {{
   margin: 0;
-  color: #647b8d;
-  font-size: 0.91rem;
-  line-height: 1.6;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
 }}
 
-.step-n {{
+.step-badge {{
   display: inline-flex;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   background: #e0f8f8;
   color: #087f91;
   font-weight: 800;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.35rem;
+}}
+
+.trust-banner {{
+  background: linear-gradient(120deg, #e9f8fa, #eef5ff);
+  border: 1px solid #cce8ed;
+  border-radius: 22px;
+  padding: 1.5rem 1.75rem;
+  margin: 1.35rem 0;
+  color: #38566a;
+  line-height: 1.75;
 }}
 
 .kpi {{
   background: #fff;
-  border: 1px solid #dce8ee;
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
   padding: 1rem 1.15rem;
-  box-shadow: 0 4px 16px rgba(7, 26, 43, 0.04);
+  box-shadow: 0 6px 20px rgba(8, 40, 61, 0.04);
 }}
 
-.kpi .l {{
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: #647b8d;
-  margin-bottom: 0.2rem;
-}}
-
-.kpi .v {{
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #071a2b;
-  line-height: 1.25;
-}}
-
-.kpi .s {{
-  font-size: 0.8rem;
-  color: #647b8d;
-  margin-top: 0.15rem;
-}}
-
+.kpi .l {{ font-size: 0.76rem; font-weight: 700; color: var(--muted); }}
+.kpi .v {{ font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1.25; }}
+.kpi .s {{ font-size: 0.8rem; color: var(--muted); }}
 .kpi.bad .v {{ color: #E76F51; }}
 .kpi.good .v {{ color: #087f91; }}
 
-/* Creative Executive Brief Box */
 .exec-brief {{
-  background: linear-gradient(135deg, #071a2b 0%, #0d324a 100%);
-  border-radius: 20px;
-  padding: 1.4rem 1.5rem;
+  background: linear-gradient(120deg, #061827 0%, #0b2940 55%, #0a3b50 100%);
+  border-radius: 24px;
+  padding: 1.5rem;
   color: #fff;
-  margin: 0.8rem 0 1.2rem;
-  box-shadow: 0 14px 36px rgba(7, 26, 43, 0.12);
+  margin: 0.8rem 0 1.25rem;
+  box-shadow: 0 18px 45px rgba(8, 40, 61, 0.14);
 }}
 
-.exec-brief h3 {{
-  margin: 0 0 0.85rem;
-  font-size: 1.1rem;
-  color: #5ce1d6;
-  font-weight: 800;
-}}
-
-.exec-grid {{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.9rem;
-}}
-
+.exec-brief h3 {{ margin: 0 0 0.9rem; color: #5ce1d6; font-weight: 800; }}
+.exec-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }}
 .exec-item {{
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 0.95rem 1.05rem;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  padding: 1rem;
 }}
+.exec-item small {{ display: block; color: #9be8ee; font-weight: 700; margin-bottom: 0.3rem; }}
+.exec-item div {{ color: #f1f8fb; font-size: 0.92rem; line-height: 1.55; }}
 
-.exec-item small {{
-  display: block;
-  color: #9be8ee;
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 0.3rem;
-}}
-
-.exec-item div {{
-  color: #f1f8fb;
-  font-size: 0.92rem;
-  line-height: 1.55;
-}}
-
-/* Prioritized Recommendation Cards */
 .rec {{
   background: #fff;
-  border: 1px solid #dce8ee;
+  border: 1px solid var(--line);
   border-inline-start: 5px solid #08b7c7;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 1rem 1.2rem;
   margin-bottom: 0.8rem;
-  box-shadow: 0 3px 14px rgba(7, 26, 43, 0.03);
 }}
-
 .rec.campaign {{ border-inline-start-color: #E76F51; }}
 .rec.data {{ border-inline-start-color: #E9C46A; }}
-.rec-badge {{
-  display: inline-block;
-  padding: 0.18rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  margin-bottom: 0.35rem;
-  background: #e6f7f9;
-  color: #087f91;
-}}
-.rec.campaign .rec-badge {{ background: #fdeee9; color: #c54b2c; }}
-.rec.data .rec-badge {{ background: #fdf6e3; color: #9c7513; }}
+.rec b {{ display: block; color: var(--navy); font-size: 1rem; margin-bottom: 0.25rem; }}
+.rec div {{ color: var(--muted); font-size: 0.92rem; }}
 
-.rec b {{
-  display: block;
-  color: #071a2b;
-  font-size: 1rem;
-  margin-bottom: 0.25rem;
-}}
-
-.rec div {{
-  color: #52606D;
-  font-size: 0.92rem;
-  line-height: 1.55;
-}}
-
-.note {{
-  color: #647b8d;
-  font-size: 0.84rem;
-}}
-
-.stButton > button {{
-  border-radius: 12px;
-  font-weight: 700;
+.site-footer {{
+  margin-top: 2.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.86rem;
 }}
 
 @media (max-width: 820px) {{
@@ -560,7 +643,7 @@ def load_artifacts():
 try:
     MODEL, META = load_artifacts()
 except FileNotFoundError:
-    st.error("Model artifacts were not found. Add artifacts/churn_pipeline.joblib + metadata.json, or models/churn_model.pkl + model_columns.pkl.")
+    st.error("Model artifacts were not found.")
     st.stop()
 
 
@@ -570,10 +653,6 @@ def html(s: str) -> None:
 
 def kpi(label, value, sub="", tone=""):
     html(f'<div class="kpi {tone}"><div class="l">{label}</div><div class="v">{value}</div><div class="s">{sub}</div></div>')
-
-
-def card(icon, title, text):
-    html(f'<div class="card"><div style="font-size:1.4rem;color:#087f91">{icon}</div><h4>{title}</h4><p>{text}</p></div>')
 
 
 def money(v, cur):
@@ -589,47 +668,54 @@ def chart_style(ch, height=280):
     )
 
 
+def render_brand_html() -> str:
+    if LOGO_URI:
+        img_tag = (
+            f'<img src="{LOGO_URI}" alt="BaseeraAI Logo" '
+            f'style="width:42px;height:42px;border-radius:12px;object-fit:cover;flex-shrink:0;" />'
+        )
+    else:
+        img_tag = '<div class="step-badge">ب</div>'
+    return (
+        f'<div class="brand-box">{img_tag}'
+        f'<div><strong>بَصيرة</strong><small>{tr("brand_sub")}</small></div></div>'
+    )
+
+
 # -----------------------------------------------------------------------------
-# Persistent Top Navigation Bar (Logo + Pages + Language Toggle)
+# Sticky Top Navbar (Logo + Navigation + Language + Exit)
 # -----------------------------------------------------------------------------
-def render_top_navbar():
-    with st.container():
-        html('<div class="top-nav-shell">')
-        c_brand, c_home, c_ana, c_sin, c_wat, c_pro, c_lang = st.columns([2.2, 1.0, 1.35, 1.25, 1.0, 0.9, 1.0])
-        with c_brand:
-            html(f"""
-            <div class="nav-brand">
-              <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="28" fill="#071925"/>
-                <path d="M12 32C17.5 22.5 24.5 18 32 18C39.5 18 46.5 22.5 52 32C46.5 41.5 39.5 46 32 46C24.5 46 17.5 41.5 12 32Z" stroke="#5ce1d6" stroke-width="3.2" fill="#0e2a3b"/>
-                <circle cx="32" cy="32" r="8" fill="#5ce1d6"/>
-                <circle cx="32" cy="32" r="3.5" fill="#071925"/>
-              </svg>
-              <div>
-                <strong>بَصيرة</strong>
-                <small>{tr("brand_sub")}</small>
-              </div>
-            </div>
-            """)
-        nav_items = [
-            (c_home, HOME, tr("home")),
-            (c_ana, ANALYZE, tr("analyze")),
-            (c_sin, SINGLE, tr("single")),
-            (c_wat, WATCH, tr("watch")),
-            (c_pro, PROFILE, tr("profile")),
-        ]
-        for col, key, label in nav_items:
-            btn_type = "primary" if st.session_state.nav == key else "secondary"
-            col.button(label, key=f"nav_{key}", type=btn_type, on_click=go, args=(key,), width="stretch")
-        c_lang.button(tr("lang_toggle"), key="nav_lang", on_click=toggle_language, width="stretch")
-        html('</div>')
+c_brand, c_home, c_ana, c_sin, c_wat, c_pro, c_lang, c_exit = st.columns(
+    [2.1, 0.9, 1.25, 1.2, 0.95, 0.85, 0.9, 0.85]
+)
+with c_brand:
+    html(render_brand_html())
 
+for col, key, label in [
+    (c_home, HOME, tr("home")),
+    (c_ana, ANALYZE, tr("analyze")),
+    (c_sin, SINGLE, tr("single")),
+    (c_wat, WATCH, tr("watch")),
+    (c_pro, PROFILE, tr("profile")),
+]:
+    col.button(
+        label,
+        key=f"nav_{key}",
+        type="primary" if st.session_state.nav == key else "secondary",
+        on_click=go,
+        args=(key,),
+        use_container_width=True,
+    )
 
-render_top_navbar()
+if c_lang.button(tr("lang_toggle"), key="nav_lang", use_container_width=True):
+    toggle_language()
+    st.rerun()
 
-# Secondary settings in collapsible sidebar
+if c_exit.button(tr("exit"), key="nav_exit", use_container_width=True):
+    exit_to_index()
+
 with st.sidebar:
-    st.markdown(f"**بَصيرة | BaseeraAI**")
+    st.markdown("**بَصيرة | BaseeraAI**")
     CUR = st.selectbox(tr("currency"), ["BHD", "USD", "SAR", "AED", "KWD", "EUR", "GBP"])
     st.selectbox(
         tr("industry"),
@@ -644,37 +730,58 @@ with st.sidebar:
 # -----------------------------------------------------------------------------
 def page_home():
     m = META["holdout_metrics"]
-    html(f"""
-    <div class="hero">
-      <span class="badge">● {tr("hero_badge")}</span>
-      <h1>{tr("hero_title")}</h1>
-      <p>{tr("hero_desc")}</p>
-    </div>
-    """)
+    bars_heights = [38, 56, 47, 75, 61, 88, 72, 100]
+    bars_html = "".join(f'<i class="dash-bar" style="height:{h}%"></i>' for h in bars_heights)
+
+    html('<div class="hero-wrap">')
+    left, right = st.columns([1.15, 0.85], gap="large", vertical_alignment="center")
+    with left:
+        html(f"""
+        <div class="eyebrow"><span class="pulse"></span><span>{tr("hero_badge")}</span></div>
+        <h1>{tr("hero_title")}</h1>
+        <p>{tr("hero_desc")}</p>
+        """)
+        b1, b2 = st.columns([1.15, 1])
+        b1.button(tr("cta_analyze"), type="primary", on_click=go, args=(ANALYZE,), use_container_width=True)
+        b2.button(tr("cta_demo"), on_click=lambda: (go(ANALYZE), st.session_state.update(want_demo=True)), use_container_width=True)
+    with right:
+        html(f"""
+        <div class="dash-card">
+          <div class="dash-head"><span>{tr("dash_title")}</span><span class="dash-live">{tr("dash_live")}</span></div>
+          <div class="dash-stat">
+            <div style="font-size:0.75rem;color:#c5dbe4">{tr("dash_label")}</div>
+            <div class="dash-num">360°</div>
+            <div style="font-size:0.76rem;color:#75ead7;font-weight:700">{tr("dash_sub")}</div>
+          </div>
+          <div class="dash-bars">{bars_html}</div>
+          <div class="dash-mini">
+            <div><b>01</b><span>{tr("dash_m1")}</span></div>
+            <div><b>02</b><span>{tr("dash_m2")}</span></div>
+            <div><b>03</b><span>{tr("dash_m3")}</span></div>
+          </div>
+        </div>
+        """)
+    html('</div>')
+
     if _confirmed:
         st.success(tr("confirmed"))
 
-    a, b, _ = st.columns([1.3, 1.3, 2.4])
-    a.button(tr("cta_analyze"), type="primary", on_click=go, args=(ANALYZE,), width="stretch")
-    b.button(tr("cta_demo"), on_click=lambda: (go(ANALYZE), st.session_state.update(want_demo=True)), width="stretch")
-
-    st.markdown("")
-    pcols = st.columns(3)
+    pcols = st.columns(3, gap="medium")
     for col, (title, desc) in zip(pcols, LANG[st.session_state.language]["pillars"]):
         with col:
-            card("◉", title, desc)
+            html(f'<div class="surface-card"><div class="step-badge">◉</div><h4>{title}</h4><p>{desc}</p></div>')
+
+    html(f'<div class="trust-banner"><strong style="color:#071a2b">بَصيرة | BASEERAAI — </strong>{tr("trust_text")}</div>')
 
     st.markdown(f"### {tr('how_title')}")
-    scols = st.columns(3)
+    scols = st.columns(3, gap="medium")
     for idx, (col, (stitle, sdesc)) in enumerate(zip(scols, LANG[st.session_state.language]["steps"]), 1):
         with col:
-            html(f'<div class="card"><div class="step-n">{idx}</div><h4>{stitle}</h4><p>{sdesc}</p></div>')
-
-    with st.expander(tr("story")):
-        st.write(tr("story_text"))
+            html(f'<div class="surface-card"><div class="step-badge">0{idx}</div><h4>{stitle}</h4><p>{sdesc}</p></div>')
 
     if m and all(k in m for k in ("roc_auc", "recall", "precision")):
-        c = st.columns(3)
+        st.markdown("")
+        c = st.columns(3, gap="medium")
         with c[0]:
             kpi(tr("kpi_auc"), f"{m['roc_auc']:.2f}", "hold-out test")
         with c[1]:
@@ -720,9 +827,10 @@ def page_analyze():
         template = pd.read_csv(ART / "demo_customers.csv").head(5).to_csv(index=False)
         st.markdown(f"**{tr('no_file')}**")
         c1, c2 = st.columns(2)
-        c1.download_button(tr("btn_template"), template, "customer_template.csv", "text/csv", width="stretch")
-        if c2.button(tr("btn_sample"), width="stretch") or st.session_state.pop("want_demo", False):
+        c1.download_button(tr("btn_template"), template, "customer_template.csv", "text/csv", use_container_width=True)
+        if c2.button(tr("btn_sample"), use_container_width=True) or st.session_state.pop("want_demo", False):
             load_demo()
+            st.rerun()
 
     if up is not None:
         sig = f"{up.name}-{up.size}"
@@ -745,7 +853,7 @@ def page_analyze():
     df, sig = data["df"], data["sig"]
     st.success(f"**{data['name']}** — {len(df):,} rows, {df.shape[1]} columns.")
     with st.expander("Preview data / معاينة البيانات"):
-        st.dataframe(df.head(8), hide_index=True, width="stretch")
+        st.dataframe(df.head(8), hide_index=True, use_container_width=True)
 
     auto = eng.auto_map(list(df.columns))
     options = [eng.NOT_PROVIDED, *df.columns]
@@ -788,7 +896,7 @@ def page_analyze():
 
 
 # -----------------------------------------------------------------------------
-# CREATIVE RESULTS VIEW
+# RESULTS VIEW
 # -----------------------------------------------------------------------------
 def render_results(an, is_demo):
     sc, m = an.scored, an.metrics
@@ -797,12 +905,10 @@ def render_results(an, is_demo):
     high = int((sc["tier"] == "High").sum())
     var_month = sc["value_at_risk"].sum()
 
-    # Pareto / Top-20% concentration metric
     top20_n = max(1, int(round(0.20 * n)))
     top20_var = sc.head(top20_n)["value_at_risk"].sum()
     top20_share = (top20_var / var_month) if var_month > 0 else 0.0
 
-    # Creative Executive Brief
     if is_ar():
         status_txt = f"من أصل {n:,} عميل، تشير التقديرات إلى مغادرة حوالي {exp_rate:.1%} مما يعرّض {money(var_month, CUR)} شهرياً للخطر."
         conc_txt = f"أعلى 20% من العملاء ({top20_n:,} عميل) يشكّلون {top20_share:.0%} من إجمالي الإيراد المعرض للخطر."
@@ -852,7 +958,7 @@ def render_results(an, is_demo):
                 )
             )
             rule = alt.Chart(pd.DataFrame({"t": [an.threshold]})).mark_rule(color=CORAL, strokeDash=[5, 4], size=2).encode(x="t:Q")
-            st.altair_chart(chart_style(hist + rule), width="stretch")
+            st.altair_chart(chart_style(hist + rule), use_container_width=True)
         with b:
             tiers = sc.groupby("tier").agg(customers=("risk", "size"), revenue=("monthly_revenue", "sum")).reset_index()
             bars = (
@@ -865,7 +971,7 @@ def render_results(an, is_demo):
                     tooltip=["tier", "customers", alt.Tooltip("revenue:Q", format=",.0f")],
                 )
             )
-            st.altair_chart(chart_style(bars), width="stretch")
+            st.altair_chart(chart_style(bars), use_container_width=True)
 
     with t2:
         c = st.columns(4)
@@ -890,18 +996,8 @@ def render_results(an, is_demo):
             kpi("Net benefit" if not is_ar() else "صافي العائد", money(net, CUR), "", "good" if net > 0 else "bad")
 
     with t3:
-        badge_map = {
-            "campaign": ("أولوية عاجلة" if is_ar() else "URGENT"),
-            "segment": ("إجراء موصى به" if is_ar() else "ACTION"),
-            "data": ("تحسين البيانات" if is_ar() else "DATA"),
-        }
         for i, r in enumerate(eng.recommend(an, CUR, success, cost, months), 1):
-            btxt = badge_map.get(r["kind"], "INFO")
-            html(
-                f'<div class="rec {r["kind"]}">'
-                f'<span class="rec-badge">{btxt}</span>'
-                f'<b>{i}. {r["title"]}</b><div>{r["detail"]}</div></div>'
-            )
+            html(f'<div class="rec {r["kind"]}"><b>{i}. {r["title"]}</b><div>{r["detail"]}</div></div>')
 
     with t4:
         f1, f2 = st.columns([2, 1])
@@ -913,7 +1009,7 @@ def render_results(an, is_demo):
         st.dataframe(
             view.drop(columns=["value_at_risk"], errors="ignore"),
             hide_index=True,
-            width="stretch",
+            use_container_width=True,
             column_config={
                 "risk": st.column_config.ProgressColumn("Churn risk", min_value=0, max_value=1, format="percent"),
                 "monthly_revenue": st.column_config.NumberColumn(f"Monthly ({CUR})", format="%.0f"),
@@ -936,7 +1032,7 @@ def page_single():
     cat, rng, dflt = META["categories"], META["numeric_ranges"], META["defaults"]
     pick = lambda label, col: st.selectbox(label, cat[col], index=cat[col].index(dflt[col]), key=f"s_{col}")
     with st.form("customer_form"):
-        a, b, c = st.columns(3)
+        a, b, c = st.columns(3, gap="medium")
         with a:
             tenure = st.slider("Tenure (months)", 0, int(rng["tenure"]["max"]), 12)
             monthly = st.number_input(f"Monthly charges ({CUR})", 0.0, 300.0, float(round(rng["MonthlyCharges"]["median"], 2)))
@@ -990,18 +1086,19 @@ def page_watchlist():
     st.session_state.watchlist = chosen
     if chosen:
         view = scored[scored["customer"].astype(str).isin(chosen)].copy()
-        st.dataframe(view, hide_index=True, width="stretch")
+        st.dataframe(view, hide_index=True, use_container_width=True)
         st.download_button("Export CSV", view.to_csv(index=False), "baseera_watchlist.csv", "text/csv")
 
 
 def page_profile():
     st.markdown(f"## {tr('profile_title')}")
-    st.write({
-        "Name": st.session_state.profile_name,
-        "Email": st.session_state.profile_email,
-        "Category": st.session_state.industry,
-        "Status": "Active session",
-    })
+    st.caption(tr("profile_sub"))
+    c1, c2 = st.columns(2, gap="medium")
+    with c1:
+        html(f'<div class="surface-card"><div style="color:#647b8d;font-size:0.8rem">{"Name" if not is_ar() else "الاسم"}</div><h4>{st.session_state.profile_name}</h4><p>{st.session_state.profile_email}</p></div>')
+    with c2:
+        html(f'<div class="surface-card"><div style="color:#647b8d;font-size:0.8rem">{tr("industry")}</div><h4>{st.session_state.industry}</h4><p>{"Active session" if not is_ar() else "جلسة نشطة"}</p></div>')
+    st.markdown("")
     st.caption(tr("profile_note"))
 
 
@@ -1013,3 +1110,5 @@ def page_profile():
     WATCH: page_watchlist,
     PROFILE: page_profile,
 }[st.session_state.nav]()
+
+html(f'<div class="site-footer"><span>© 2026 بَصيرة | BaseeraAI</span><span>{tr("footer_right")}</span></div>')

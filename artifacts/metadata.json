@@ -1,0 +1,218 @@
+{
+  "trained_at": "2026-11-25T12:11:08+00:00",
+  "model_name": "Soft-Voting Ensemble",
+  "threshold": 0.33538635750447293,
+  "medium_threshold": 0.16769317875223647,
+  "currency": "USD",
+  "data_source": "IBM Telco Customer Churn (public sample dataset)",
+  "holdout_metrics": {
+    "roc_auc": 0.8462450592885375,
+    "pr_auc": 0.6535513743203428,
+    "precision": 0.5476673427991886,
+    "recall": 0.7219251336898396,
+    "f1": 0.6228373702422145,
+    "accuracy": 0.7679205110007097
+  },
+  "report": {
+    "n_test": 1409,
+    "actual_churn_rate": 0.2654364797728886,
+    "expected_churn_rate": 0.26670112058183,
+    "n_flagged": 493,
+    "flagged_share": 0.34989354151880764,
+    "flagged_monthly_revenue": 37496.95,
+    "expected_monthly_revenue_lost": 27858.49261614671
+  },
+  "tiers": [
+    {
+      "tier": "High",
+      "customers": 493,
+      "actual_churn_rate": 0.5476673427991886,
+      "monthly_revenue": 37496.95
+    },
+    {
+      "tier": "Medium",
+      "customers": 242,
+      "actual_churn_rate": 0.2644628099173554,
+      "monthly_revenue": 16388.8
+    },
+    {
+      "tier": "Low",
+      "customers": 674,
+      "actual_churn_rate": 0.05934718100890208,
+      "monthly_revenue": 36415.45
+    }
+  ],
+  "segments": [
+    {
+      "feature": "Tenure band",
+      "segment": "0-6 m",
+      "customers": 1481,
+      "churn_rate": 0.5293720459149224,
+      "lift": 1.9948460777842685
+    },
+    {
+      "feature": "PaymentMethod",
+      "segment": "Electronic check",
+      "customers": 2365,
+      "churn_rate": 0.4528541226215645,
+      "lift": 1.7065016509489985
+    },
+    {
+      "feature": "Contract",
+      "segment": "Month-to-month",
+      "customers": 3875,
+      "churn_rate": 0.4270967741935484,
+      "lift": 1.609439583009717
+    },
+    {
+      "feature": "InternetService",
+      "segment": "Fiber optic",
+      "customers": 3096,
+      "churn_rate": 0.4189276485788114,
+      "lift": 1.5786556602143222
+    },
+    {
+      "feature": "Tenure band",
+      "segment": "7-12 m",
+      "customers": 705,
+      "churn_rate": 0.3588652482269504,
+      "lift": 1.352320996930129
+    }
+  ],
+  "playbook": {
+    "Contract": "Offer incentives to move month-to-month customers onto 12/24-month plans.",
+    "PaymentMethod": "Promote automatic payment (bank/card) with a small bill credit.",
+    "InternetService": "Review pricing and service quality for this product line.",
+    "Tenure band": "Run a structured onboarding / first-90-days engagement programme.",
+    "PaperlessBilling": "Pair e-billing with proactive usage and value reminders."
+  },
+  "importance": {
+    "tenure": 0.14619,
+    "Contract": 0.05063,
+    "InternetService": 0.01135,
+    "TotalCharges": 0.00972,
+    "OnlineSecurity": 0.00425,
+    "TechSupport": 0.00322,
+    "PaymentMethod": 0.00241,
+    "PaperlessBilling": 0.00199,
+    "MonthlyCharges": 0.00142,
+    "MultipleLines": 0.00134
+  },
+  "categories": {
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "SeniorCitizen": [
+      "No",
+      "Yes"
+    ],
+    "Partner": [
+      "No",
+      "Yes"
+    ],
+    "Dependents": [
+      "No",
+      "Yes"
+    ],
+    "PhoneService": [
+      "No",
+      "Yes"
+    ],
+    "MultipleLines": [
+      "No",
+      "No phone service",
+      "Yes"
+    ],
+    "InternetService": [
+      "DSL",
+      "Fiber optic",
+      "No"
+    ],
+    "OnlineSecurity": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "OnlineBackup": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "DeviceProtection": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "TechSupport": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "StreamingTV": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "StreamingMovies": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "Contract": [
+      "Month-to-month",
+      "One year",
+      "Two year"
+    ],
+    "PaperlessBilling": [
+      "No",
+      "Yes"
+    ],
+    "PaymentMethod": [
+      "Bank transfer (automatic)",
+      "Credit card (automatic)",
+      "Electronic check",
+      "Mailed check"
+    ]
+  },
+  "numeric_ranges": {
+    "tenure": {
+      "min": 0.0,
+      "max": 72.0,
+      "median": 29.0
+    },
+    "MonthlyCharges": {
+      "min": 18.25,
+      "max": 118.75,
+      "median": 70.35
+    },
+    "TotalCharges": {
+      "min": 0.0,
+      "max": 8684.8,
+      "median": 1394.55
+    }
+  },
+  "defaults": {
+    "gender": "Male",
+    "SeniorCitizen": "No",
+    "Partner": "No",
+    "Dependents": "No",
+    "PhoneService": "Yes",
+    "MultipleLines": "No",
+    "InternetService": "Fiber optic",
+    "OnlineSecurity": "No",
+    "OnlineBackup": "No",
+    "DeviceProtection": "No",
+    "TechSupport": "No",
+    "StreamingTV": "No",
+    "StreamingMovies": "No",
+    "Contract": "Month-to-month",
+    "PaperlessBilling": "Yes",
+    "PaymentMethod": "Electronic check"
+  },
+  "versions": {
+    "python": "3.13.18",
+    "sklearn": "1.9.1",
+    "pandas": "3.1.1"
+  }
+}

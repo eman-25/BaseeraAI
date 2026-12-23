@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بَصيرة | BaseeraAI — تسجيل الدخول وسياسة الخصوصية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-dark: #071925;
+      --navy: #0e2a3b;
+      --navy-card: #123346;
+      --teal: #5ce1d6;
+      --teal-hover: #42cbbd;
+      --bg-light: #f4f7f9;
+      --surface: #ffffff;
+      --border: #e1e8ed;
+      --text-main: #0f2432;
+      --text-muted: #5b6d7c;
+      --danger: #e76f51;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Top Navbar matching BaseeraAI landing page */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-text strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-main);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 0.45rem 1.1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--navy);
+      background: #f8fafc;
+    }
+
+    /* Main Container */
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 5%;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(7, 25, 37, 0.08);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+    }
+
+    /* Dark Hero Side */
+    .gate-hero {
+      background: linear-gradient(155deg, var(--navy-dark) 0%, var(--navy) 65%, #164053 100%);
+      color: #fff;
+      padding: 2.8rem 2.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(92, 225, 214, 0.14);
+      border: 1px solid rgba(92, 225, 214, 0.3);
+      color: var(--teal);
+      padding: 0.32rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: fit-content;
+      margin-bottom: 1.5rem;
+    }
+
+    .gate-hero h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+
+    .gate-hero h1 span {
+      color: var(--teal);
+    }
+
+    .gate-hero p {
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 0.98rem;
+      line-height: 1.75;
+      margin-bottom: 2rem;
+    }
+
+    .trust-steps {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .trust-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .trust-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .trust-item small {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    /* Form Side */
+    .gate-form {
+      padding: 2.6rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1.6rem;
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: 1.5px solid #cfd9e2;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fbfdfe;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--teal-hover);
+      box-shadow: 0 0 0 3px rgba(92, 225, 214, 0.22);
+      background: #fff;
+    }
+
+    /* Privacy Policy Box */
+    .privacy-box {
+      background: #f6fafb;
+      border: 1px solid #d5e4e8;
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      max-height: 185px;
+      overflow-y: auto;
+      margin: 0.6rem 0 1.15rem;
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: #334e60;
+    }
+
+    .privacy-box h4 {
+      font-size: 0.9rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.45rem;
+      font-weight: 800;
+    }
+
+    .privacy-box ul {
+      padding-inline-start: 1.2rem;
+    }
+
+    .privacy-box li {
+      margin-bottom: 0.35rem;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #164e63;
+      margin-top: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .error-msg {
+      display: none;
+      background: #fff1ee;
+      border: 1px solid #f5c2b6;
+      color: #b43c22;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--teal);
+      color: var(--navy-dark);
+      border: none;
+      border-radius: 14px;
+      padding: 0.9rem 1.4rem;
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 0.4rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .demo-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.9rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+      padding: 1.1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 860px) {
+      .gate-card { grid-template-columns: 1fr; }
+      .gate-hero { padding: 2rem 1.6rem; }
+      .gate-form { padding: 2rem 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BaseeraAI Logo">
+        <circle cx="32" cy="32" r="28" fill="#071925"/>
+        <path d="M12 32C17.5 22.5 24.5 18 32 18C39.5 18 46.5 22.5 52 32C46.5 41.5 39.5 46 32 46C24.5 46 17.5 41.5 12 32Z" stroke="#5ce1d6" stroke-width="3.2" fill="#0e2a3b"/>
+        <circle cx="32" cy="32" r="8" fill="#5ce1d6"/>
+        <circle cx="32" cy="32" r="3.5" fill="#071925"/>
+      </svg>
+      <div class="brand-text">
+        <strong id="brandAr">بَصيرة</strong>
+        <span>BaseeraAI</span>
+      </div>
+    </a>
+
+    <div class="nav-actions">
+      <a href="index.html" class="btn-outline" id="backHomeBtn">العودة للرئيسية</a>
+      <button type="button" class="btn-outline" id="langToggleBtn">English</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+    <section class="gate-card">
+      <!-- Right / Dark Side -->
+      <div class="gate-hero">
+        <div>
+          <div class="badge" id="heroBadge">• بوابة الدخول الآمنة • ذكاء العملاء</div>
+          <h1 id="heroTitle">خطوة واحدة قبل<br /><span>تحليل عملائك بعمق.</span></h1>
+          <p id="heroDesc">سجّل بريدك الإلكتروني ووافق على سياسة الخصوصية للدخول إلى مساحة عمل بَصيرة، حيث تتحول بيانات العملاء إلى مؤشرات مخاطر وتوصيات عملية للاحتفاظ بهم.</p>
+        </div>
+
+        <div class="trust-steps">
+          <div class="trust-item">
+            <div class="trust-num">01</div>
+            <div>
+              <strong id="step1Title">تعريف الجلسة بالبريد الإلكتروني</strong>
+              <small id="step1Desc">يُستخدم البريد الإلكتروني لتخصيص جلسة العمل ومتابعة تقاريرك.</small>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-num">02</div>
+            <div>
+              <strong id="step2Title">شفافية الخصوصية وحدود النموذج</strong>
+              <small id="step2Desc">المخرجات تقديرات احتمالية وتخضع دائماً للمراجعة البشرية قبل القرار.</small>
+            </div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-num">03</div>
+            <div>
+              <strong id="step3Title">الانتقال الفوري لمساحة العمل</strong>
+              <small id="step3Desc">ارفع ملف CSV أو Excel واحصل على تحليل المخاطر وخطة الاحتفاظ.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left / Form Side -->
+      <div class="gate-form">
+        <h2 class="form-title" id="formTitle">تسجيل الدخول إلى مساحة العمل</h2>
+        <p class="form-subtitle" id="formSubtitle">أدخل بياناتك وأكّد الموافقة على السياسة للمتابعة.</p>
+
+        <form id="accessForm" novalidate>
+          <div class="field">
+            <label for="userName" id="nameLabel">الاسم أو اسم الجهة (اختياري)</label>
+            <input type="text" id="userName" placeholder="مثال: شركة النخبة" />
+          </div>
+
+          <div class="field">
+            <label for="userEmail" id="emailLabel">البريد الإلكتروني الرسمي *</label>
+            <input type="email" id="userEmail" placeholder="name@company.com" required />
+          </div>
+
+          <div class="privacy-box" id="privacyBox">
+            <h4 id="privacyTitle">لائحة سياسة الخصوصية واستخدام البيانات</h4>
+            <ul id="privacyList">
+              <li><strong>نطاق المعالجة:</strong> تعالج المنصة ملفات CSV أو Excel (بحد أقصى 50,000 صف) لحساب احتمالات المغادرة ومؤشرات السلوك والفوترة مثل مدة الاشتراك وقيمة الفاتورة.</li>
+              <li><strong>الاحتفاظ والتدريب:</strong> تُعالج الملفات داخل جلسة التحليل؛ وعند تفعيل خيار التعلّم من سجلك التاريخي يتم تدريب النموذج مؤقتاً عبر التحقق المتقاطع لبياناتك فقط دون مشاركتها.</li>
+              <li><strong>حدود الذكاء الاصطناعي:</strong> نتائج التنبؤ تقديرات إحصائية وليست ضمانات أو إثباتاً لعلاقة سببية، ويجب مراجعتها بشرياً قبل تنفيذ حملات الاحتفاظ.</li>
+              <li><strong>أمان البيانات التجريبية:</strong> في النسخة التجريبية يُنصح برفع بيانات مجهولة الهوية أو بدون معلومات شخصية حساسة غير ضرورية.</li>
+            </ul>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="consentPrivacy" />
+            <span id="consentPrivacyText">قرأت وأوافق على سياسة الخصوصية وأدرك أن مخرجات الذكاء الاصطناعي تقديرات تخضع للمراجعة البشرية.</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="consentData" />
+            <span id="consentDataText">أؤكد أن الملفات التي سأرفعها لا تحتوي بيانات حساسة غير مصرح بمشاركتها (أو تم إخفاء هويتها).</span>
+          </label>
+
+          <div class="error-msg" id="errorMsg"></div>
+
+          <button type="submit" class="btn-primary" id="submitBtn" disabled>دخول إلى منصة بَصيرة ↗</button>
+
+          <p class="demo-note" id="demoNote">ملاحظة: تسجيل الدخول الحالي مخصّص للجلسة التجريبية (Demo Session) وليس مصادقة تشفيرية للإنتاج.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span id="footerLeft">ذكاء العملاء المستند إلى الأدلة. والقرار النهائي بمراجعة بشرية.</span>
+    <span id="footerRight">© 2026 بَصيرة | BaseeraAI</span>
+  </footer>
+
+  <script>
+    // ضع رابط تطبيق Streamlit المنشور هنا بعد النشر (مثال: https://baseeraai.streamlit.app)
+    const STREAMLIT_URL = "http://localhost:8501";
+
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        langBtn: "English",
+        backHome: "العودة للرئيسية",
+        heroBadge: "• بوابة الدخول الآمنة • ذكاء العملاء",
+        heroTitle: 'خطوة واحدة قبل<br /><span>تحليل عملائك بعمق.</span>',
+        heroDesc: "سجّل بريدك الإلكتروني ووافق على سياسة الخصوصية للدخول إلى مساحة عمل بَصيرة، حيث تتحول بيانات العملاء إلى مؤشرات مخاطر وتوصيات عملية للاحتفاظ بهم.",
+        step1Title: "تعريف الجلسة بالبريد الإلكتروني",
+        step1Desc: "يُستخدم البريد الإلكتروني لتخصيص جلسة العمل ومتابعة تقاريرك.",
+        step2Title: "شفافية الخصوصية وحدود النموذج",
+        step2Desc: "المخرجات تقديرات احتمالية وتخضع دائماً للمراجعة البشرية قبل القرار.",
+        step3Title: "الانتقال الفوري لمساحة العمل",
+        step3Desc: "ارفع ملف CSV أو Excel واحصل على تحليل المخاطر وخطة الاحتفاظ.",
+        formTitle: "تسجيل الدخول إلى مساحة العمل",
+        formSubtitle: "أدخل بياناتك وأكّد الموافقة على السياسة للمتابعة.",
+        nameLabel: "الاسم أو اسم الجهة (اختياري)",
+        namePlaceholder: "مثال: شركة النخبة",
+        emailLabel: "البريد الإلكتروني الرسمي *",
+        privacyTitle: "لائحة سياسة الخصوصية واستخدام البيانات",
+        privacyItems: [
+          "<strong>نطاق المعالجة:</strong> تعالج المنصة ملفات CSV أو Excel (بحد أقصى 50,000 صف) لحساب احتمالات المغادرة ومؤشرات السلوك والفوترة مثل مدة الاشتراك وقيمة الفاتورة.",
+          "<strong>الاحتفاظ والتدريب:</strong> تُعالج الملفات داخل جلسة التحليل؛ وعند تفعيل خيار التعلّم من سجلك التاريخي يتم تدريب النموذج مؤقتاً عبر التحقق المتقاطع لبياناتك فقط دون مشاركتها.",
+          "<strong>حدود الذكاء الاصطناعي:</strong> نتائج التنبؤ تقديرات إحصائية وليست ضمانات أو إثباتاً لعلاقة سببية، ويجب مراجعتها بشرياً قبل تنفيذ حملات الاحتفاظ.",
+          "<strong>أمان البيانات التجريبية:</strong> في النسخة التجريبية يُنصح برفع بيانات مجهولة الهوية أو بدون معلومات شخصية حساسة غير ضرورية."
+        ],
+        consentPrivacy: "قرأت وأوافق على سياسة الخصوصية وأدرك أن مخرجات الذكاء الاصطناعي تقديرات تخضع للمراجعة البشرية.",
+        consentData: "أؤكد أن الملفات التي سأرفعها لا تحتوي بيانات حساسة غير مصرح بمشاركتها (أو تم إخفاء هويتها).",
+        submitBtn: "دخول إلى منصة بَصيرة ↗",
+        demoNote: "ملاحظة: تسجيل الدخول الحالي مخصّص للجلسة التجريبية (Demo Session) وليس مصادقة تشفيرية للإنتاج.",
+        footerLeft: "ذكاء العملاء المستند إلى الأدلة. والقرار النهائي بمراجعة بشرية.",
+        errEmail: "يرجى إدخال بريد إلكتروني صحيح للمتابعة.",
+        errConsent: "يرجى الموافقة على بندي الخصوصية قبل الدخول إلى المنصة."
+      },
+      en: {
+        dir: "ltr",
+        langBtn: "العربية",
+        backHome: "Back to Home",
+        heroBadge: "• Secure Access Gate • Customer Intelligence",
+        heroTitle: 'One step before<br /><span>deep customer insights.</span>',
+        heroDesc: "Sign in with your email and accept the privacy policy to enter the BaseeraAI workspace, where customer data turns into risk signals and practical retention actions.",
+        step1Title: "Email Session Access",
+        step1Desc: "Your email is used to personalize your session and track reports.",
+        step2Title: "Privacy & Model Limits",
+        step2Desc: "Outputs are probability estimates and always require human review.",
+        step3Title: "Instant Workspace Entry",
+        step3Desc: "Upload a CSV or Excel file to get risk analysis and retention plans.",
+        formTitle: "Sign in to Workspace",
+        formSubtitle: "Enter your details and accept the policy to continue.",
+        nameLabel: "Name or Organization (optional)",
+        namePlaceholder: "e.g., Acme Corp",
+        emailLabel: "Work Email *",
+        privacyTitle: "Privacy Policy & Data Usage Terms",
+        privacyItems: [
+          "<strong>Processing Scope:</strong> The platform processes CSV or Excel files (up to 50,000 rows) to estimate churn probabilities and behavioral indicators such as tenure and monthly charges.",
+          "<strong>Retention & Training:</strong> Files are processed within the session; when historical learning is enabled, a temporary model is trained via cross-validation solely on your data without sharing it.",
+          "<strong>AI Limitations:</strong> Predictions are statistical estimates, not guarantees or proof of causation, and must be reviewed by humans before executing retention campaigns.",
+          "<strong>Demo Data Safety:</strong> In the demo environment, please upload anonymized data without unnecessary sensitive personal information."
+        ],
+        consentPrivacy: "I have read and accept the privacy policy and understand AI outputs are estimates subject to human review.",
+        consentData: "I confirm that any files I upload do not contain unauthorized sensitive personal data (or are anonymized).",
+        submitBtn: "Enter BaseeraAI Workspace ↗",
+        demoNote: "Note: Current sign-in is for a local demo session and not cryptographic production authentication.",
+        footerLeft: "Evidence-led customer intelligence. Final decisions require human review.",
+        errEmail: "Please enter a valid email address to continue.",
+        errConsent: "Please accept both privacy checkboxes before entering the platform."
+      }
+    };
+
+    let currentLang = "ar";
+
+    const el = (id) => document.getElementById(id);
+    const consentPrivacy = el("consentPrivacy");
+    const consentData = el("consentData");
+    const submitBtn = el("submitBtn");
+    const errorMsg = el("errorMsg");
+
+    function updateSubmitState() {
+      submitBtn.disabled = !(consentPrivacy.checked && consentData.checked);
+      if (!submitBtn.disabled) errorMsg.style.display = "none";
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      el("langToggleBtn").textContent = t.langBtn;
+      el("backHomeBtn").textContent = t.backHome;
+      el("heroBadge").textContent = t.heroBadge;
+      el("heroTitle").innerHTML = t.heroTitle;
+      el("heroDesc").textContent = t.heroDesc;
+      el("step1Title").textContent = t.step1Title;
+      el("step1Desc").textContent = t.step1Desc;
+      el("step2Title").textContent = t.step2Title;
+      el("step2Desc").textContent = t.step2Desc;
+      el("step3Title").textContent = t.step3Title;
+      el("step3Desc").textContent = t.step3Desc;
+      el("formTitle").textContent = t.formTitle;
+      el("formSubtitle").textContent = t.formSubtitle;
+      el("nameLabel").textContent = t.nameLabel;
+      el("userName").placeholder = t.namePlaceholder;
+      el("emailLabel").textContent = t.emailLabel;
+      el("privacyTitle").textContent = t.privacyTitle;
+      el("privacyList").innerHTML = t.privacyItems.map((item) => `<li>${item}</li>`).join("");
+      el("consentPrivacyText").textContent = t.consentPrivacy;
+      el("consentDataText").textContent = t.consentData;
+      el("submitBtn").textContent = t.submitBtn;
+      el("demoNote").textContent = t.demoNote;
+      el("footerLeft").textContent = t.footerLeft;
+    }
+
+    el("langToggleBtn").addEventListener("click", () => {
+      applyLang(currentLang === "ar" ? "en" : "ar");
+    });
+
+    consentPrivacy.addEventListener("change", updateSubmitState);
+    consentData.addEventListener("change", updateSubmitState);
+
+    el("accessForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = I18N[currentLang];
+      const email = el("userEmail").value.trim();
+      const name = el("userName").value.trim();
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      if (!emailValid) {
+        errorMsg.textContent = t.errEmail;
+        errorMsg.style.display = "block";
+        return;
+      }
+      if (!(consentPrivacy.checked && consentData.checked)) {
+        errorMsg.textContent = t.errConsent;
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      // حفظ بيانات الجلسة محلياً
+      sessionStorage.setItem("baseera_email", email);
+      sessionStorage.setItem("baseera_name", name);
+      sessionStorage.setItem("baseera_consent_ts", new Date().toISOString());
+
+      // الانتقال إلى تطبيق Streamlit مع معاملات التأكيد واللغة
+      const target = new URL(STREAMLIT_URL);
+      target.searchParams.set("confirmed", "1");
+      target.searchParams.set("lang", currentLang);
+      if (email) target.searchParams.set("email", email);
+      if (name) target.searchParams.set("name", name);
+
+      window.location.href = target.toString();
+    });
+
+    // تهيئة اللغة من رابط الصفحة إن وجدت
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("lang") === "en") applyLang("en");
+  </script>
+</body>
+</html>

@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a2b">
+  <meta name="description" content="بَصيرة | BaseeraAI — evidence-led customer intelligence and churn-risk insights.">
+  <title>بَصيرة | BaseeraAI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ======================================================================
+       1. Design Tokens & Base Styles
+       ====================================================================== */
+    :root {
+      --navy: #071a2b;
+      --teal: #08b7c7;
+      --cyan: #43d7e6;
+      --ink: #10283d;
+      --muted: #647b8d;
+      --line: #dce8ee;
+      --paper: #f5fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.7 "DM Sans", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body[dir="rtl"] {
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1160px, calc(100% - 44px));
+      margin-inline: auto;
+    }
+
+    /* ======================================================================
+       2. Sticky Header & Navigation
+       ====================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #f7fbfdec;
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid #dce8eea8;
+      transition: box-shadow 0.25s;
+    }
+
+    .site-header.scrolled {
+      box-shadow: 0 8px 30px #08283d12;
+    }
+
+    .nav {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 132px;
+      height: 78px;
+      object-fit: contain;
+      object-position: left center;
+      display: block;
+    }
+
+    body[dir="rtl"] .brand img {
+      object-position: right center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy);
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang:hover {
+      border-color: var(--teal);
+      transform: translateY(-2px);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      text-decoration: none;
+      background: var(--navy);
+      color: white;
+      border-radius: 12px;
+      padding: 11px 17px;
+      font-weight: 800;
+      transition: 0.25s;
+    }
+
+    .nav-cta:hover {
+      background: #0e3b56;
+      transform: translateY(-2px);
+    }
+
+    /* ======================================================================
+       3. Hero Section & Copy
+       ====================================================================== */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      margin: 34px auto 54px;
+      min-height: 520px;
+      border-radius: 34px;
+      overflow: hidden;
+      padding: clamp(34px, 6vw, 76px);
+      background:
+        radial-gradient(circle at 78% 18%, #0b829b55, transparent 30%),
+        linear-gradient(120deg, #061827 0%, #0b2940 55%, #0a3b50 100%);
+      box-shadow: 0 30px 80px #08283d26;
+      color: white;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .hero:before,
+    .hero:after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border: 1px solid #5ce4ed24;
+      border-radius: 50%;
+      animation: orbit 24s linear infinite;
+    }
+
+    .hero:before {
+      width: 570px;
+      height: 570px;
+      right: -150px;
+      top: -240px;
+    }
+
+    .hero:after {
+      width: 420px;
+      height: 420px;
+      right: -75px;
+      top: -160px;
+      animation-direction: reverse;
+      animation-duration: 18s;
+    }
+
+    body[dir="rtl"] .hero:before,
+    body[dir="rtl"] .hero:after {
+      right: auto;
+      left: -150px;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border: 1px solid #6ce5ed50;
+      background: #30c9d51b;
+      color: #baf8fb;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ce2d6;
+      box-shadow: 0 0 0 5px #4ce2d622;
+      animation: pulse 2s infinite;
+    }
+
+    h1 {
+      font: 800 clamp(2.6rem, 5.4vw, 4.65rem)/1.08 Manrope, Tahoma, sans-serif;
+      letter-spacing: -0.055em;
+      margin: 23px 0 18px;
+      max-width: 680px;
+    }
+
+    body[dir="rtl"] h1 {
+      font-family: Tahoma, Arial, sans-serif;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+
+    h1 .accent {
+      background: linear-gradient(90deg, #50e1e6, #61b7f4);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.5vw, 1.17rem);
+      color: #d3e6ee;
+      max-width: 610px;
+      margin: 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      background: linear-gradient(110deg, #42d9df, #73e7df);
+      color: #06283a;
+      padding: 15px 22px;
+      border-radius: 14px;
+      font-weight: 900;
+      box-shadow: 0 12px 32px #28c6cf35;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 38px #28c6cf55;
+    }
+
+    .text-link {
+      color: #e4f7fb;
+      text-decoration: none;
+      font-weight: 750;
+      padding: 10px 0;
+    }
+
+    .text-link:hover {
+      color: #65e5e8;
+    }
+
+    /* ======================================================================
+       4. Hero Visual (Decorative Dashboard Preview)
+       ====================================================================== */
+    .hero-visual {
+      position: relative;
+      min-height: 350px;
+      display: grid;
+      place-items: center;
+    }
+
+    .glow {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: #12b9c64a;
+      filter: blur(70px);
+      border-radius: 50%;
+      animation: breathe 5s ease-in-out infinite;
+    }
+
+    .dashboard {
+      position: relative;
+      width: min(100%, 430px);
+      padding: 22px;
+      border: 1px solid #c7f7ff30;
+      border-radius: 23px;
+      background: linear-gradient(145deg, #ffffff19, #ffffff09);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 80px #020e1b65;
+      transform: rotateY(-8deg) rotateX(3deg);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .dash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #eafcff;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .live {
+      font-size: 0.68rem;
+      color: #70f1d5;
+      background: #56e5c31a;
+      border: 1px solid #56e5c344;
+      border-radius: 99px;
+      padding: 5px 9px;
+    }
+
+    .dash-stat {
+      margin: 20px 0 16px;
+      padding: 17px;
+      border-radius: 16px;
+      background: #ffffff12;
+      border: 1px solid #ffffff13;
+    }
+
+    .dash-label {
+      color: #c5dbe4;
+      font-size: 0.75rem;
+    }
+
+    .dash-number {
+      font: 800 2.2rem Manrope, sans-serif;
+      color: #fff;
+      margin-top: 3px;
+    }
+
+    .dash-change {
+      color: #75ead7;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .chart {
+      height: 118px;
+      display: flex;
+      align-items: end;
+      gap: 9px;
+      padding: 8px 4px 0;
+      border-bottom: 1px solid #ffffff25;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 7px 7px 2px 2px;
+      background: linear-gradient(180deg, #5ce3e3, #278bc2);
+      height: var(--h);
+      transform-origin: bottom;
+      animation: barRise 1.2s both;
+      animation-delay: var(--delay);
+    }
+
+    .dash-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 17px;
+    }
+
+    .mini {
+      flex: 1;
+      border-radius: 12px;
+      background: #ffffff10;
+      padding: 11px;
+    }
+
+    .mini b {
+      display: block;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    .mini span {
+      color: #c1d8e2;
+      font-size: 0.68rem;
+    }
+
+    .float-tag {
+      position: absolute;
+      right: -4px;
+      bottom: 18px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: #fff;
+      color: #0d354a;
+      box-shadow: 0 15px 40px #020e1b35;
+      font-size: 0.75rem;
+      font-weight: 850;
+      animation: float 4.5s ease-in-out infinite reverse;
+    }
+
+    body[dir="rtl"] .float-tag {
+      right: auto;
+      left: -4px;
+    }
+
+    .notice {
+      display: none;
+      margin-top: 18px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #d9fff5;
+      color: #075b50;
+      border: 1px solid #8ee9d4;
+      font-weight: 700;
+    }
+
+    /* ======================================================================
+       5. Content Sections (Features, Trust & Steps)
+       ====================================================================== */
+    .section {
+      padding: 35px 0 48px;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    .kicker {
+      font-size: 0.76rem;
+      color: #078c9b;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .section h2 {
+      font: 800 clamp(1.8rem, 3.5vw, 2.45rem)/1.2 Manrope, Tahoma, sans-serif;
+      color: var(--navy);
+      margin: 9px 0 10px;
+    }
+
+    body[dir="rtl"] .section h2 {
+      font-family: Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid,
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card,
+    .step {
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 21px;
+      padding: 26px;
+      box-shadow: 0 7px 26px #08283d08;
+      transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+    }
+
+    .card:before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal), #7bcbf4);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s;
+    }
+
+    body[dir="rtl"] .card:before {
+      transform-origin: right;
+    }
+
+    .card:hover,
+    .step:hover {
+      transform: translateY(-8px);
+      border-color: #a7dce2;
+      box-shadow: 0 22px 45px #08283d13;
+    }
+
+    .card:hover:before {
+      transform: scaleX(1);
+    }
+
+    .iconbox {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #e3fbfb, #e9f4ff);
+      color: #078b9c;
+      font-size: 1.55rem;
+    }
+
+    .card h3,
+    .step h3 {
+      margin: 17px 0 7px;
+      color: var(--navy);
+      font-size: 1.08rem;
+    }
+
+    .card p,
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .trust {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 26px;
+      align-items: center;
+      background: linear-gradient(120deg, #e9f8fa, #eef5ff);
+      border: 1px solid #cce8ed;
+      border-radius: 24px;
+      padding: 30px;
+      margin: 18px 0 42px;
+    }
+
+    .trust-mark {
+      font: 900 2rem Manrope, Tahoma, sans-serif;
+      color: #087f91;
+    }
+
+    .trust p {
+      margin: 0;
+      color: #38566a;
+    }
+
+    .steps .step {
+      padding: 23px;
+    }
+
+    .num {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: #e0f8f8;
+      color: #087f91;
+      font-weight: 900;
+    }
+
+    /* ======================================================================
+       6. Footer & Reveal Animations
+       ====================================================================== */
+    footer {
+      padding: 25px 0 42px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .foot {
+      border-top: 1px solid var(--line);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ======================================================================
+       7. Keyframes & Responsive Breakpoints
+       ====================================================================== */
+    @keyframes pulse {
+      50% { box-shadow: 0 0 0 9px #4ce2d600; }
+    }
+
+    @keyframes orbit {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotateY(-8deg) rotateX(3deg); }
+      50% { transform: translateY(-13px) rotateY(-5deg) rotateX(1deg); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    @keyframes barRise {
+      from { transform: scaleY(0.05); opacity: 0.3; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    @media (max-width: 850px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 42px 30px;
+      }
+      .hero-visual {
+        min-height: 310px;
+      }
+      .grid,
+      .steps {
+        grid-template-columns: 1fr 1fr;
+      }
+      .trust {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        width: min(100% - 28px, 1160px);
+      }
+      .nav {
+        height: 72px;
+      }
+      .brand img {
+        width: 112px;
+        height: 66px;
+      }
+      .nav-cta {
+        display: none;
+      }
+      .hero {
+        margin: 18px auto 32px;
+        border-radius: 25px;
+        padding: 32px 22px;
+      }
+      .hero-visual {
+        min-height: 270px;
+      }
+      .dashboard {
+        padding: 16px;
+      }
+      .float-tag {
+        right: 0;
+        bottom: 0;
+      }
+      .grid,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+      .section {
+        padding: 26px 0 35px;
+      }
+      .trust {
+        padding: 23px;
+      }
+      .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .primary-btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *:before, *:after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body dir="ltr">
+  <!-- ======================= HEADER / NAVBAR ======================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="BaseeraAI home">
+        <img src="assets/baseeraai-logo.png" alt="بَصيرة | BaseeraAI">
+      </a>
+
+      <div class="nav-right">
+        <a class="nav-cta" href="#how" data-en="Explore the platform" data-ar="اكتشف المنصة">
+          Explore the platform
+        </a>
+        <button class="lang" id="langToggle" type="button">العربية</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ======================= HERO SECTION ======================= -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="pulse"></span>
+          <span data-en="CUSTOMER INTELLIGENCE • POWERED BY AI" data-ar="ذكاء العملاء • مدعوم بالذكاء الاصطناعي">
+            CUSTOMER INTELLIGENCE • POWERED BY AI
+          </span>
+        </div>
+
+        <h1
+          data-en="See the signals.<br><span class='accent'>Understand your customers.</span>"
+          data-ar="اقرأ المؤشرات.<br><span class='accent'>وافهم عملاءك بعمق.</span>">
+          See the signals.<br>
+          <span class="accent">Understand your customers.</span>
+        </h1>
+
+        <p class="lead"
+          data-en="BaseeraAI turns customer data into clearer insight—helping teams identify churn risk, understand behavioural patterns, and make more informed retention decisions."
+          data-ar="تحوّل بصيرة بيانات العملاء إلى رؤى أوضح؛ فتساعد الفرق على اكتشاف مخاطر فقدان العملاء، وفهم أنماط سلوكهم، واتخاذ قرارات أكثر وعياً لتعزيز الاحتفاظ بهم.">
+          BaseeraAI turns customer data into clearer insight—helping teams identify churn risk, understand behavioural patterns, and make more informed retention decisions.
+        </p>
+
+        <div class="hero-actions">
+          <!-- Links to access.html (Email login + Privacy gate) -->
+          <a class="primary-btn" id="launchLink" href="access.html">
+            <span data-en="Discover BaseeraAI" data-ar="اكتشف منصة بصيرة">Discover BaseeraAI</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="text-link" href="#how" data-en="See how it works ↓" data-ar="تعرّف على طريقة العمل ↓">
+            See how it works ↓
+          </a>
+        </div>
+
+        <div class="notice" id="confirmedNotice" role="status"
+          data-en="Your entry link is confirmed. You can now open the active BaseeraAI workspace."
+          data-ar="تم تأكيد رابط الدخول. يمكنك الآن الانتقال إلى مساحة عمل بصيرة.">
+          Your entry link is confirmed. You can now open the active BaseeraAI workspace.
+        </div>
+      </div>
+
+      <!-- Decorative Dashboard Preview -->
+      <div class="hero-visual" aria-label="Decorative customer analytics dashboard preview">
+        <div class="glow"></div>
+        <div class="dashboard">
+          <div class="dash-top">
+            <span data-en="Customer overview" data-ar="نظرة عامة على العملاء">Customer overview</span>
+            <span class="live">● LIVE INSIGHT</span>
+          </div>
+
+          <div class="dash-stat">
+            <div class="dash-label" data-en="Customer intelligence snapshot" data-ar="ملخص ذكاء العملاء">
+              Customer intelligence snapshot
+            </div>
+            <div class="dash-number">360°</div>
+            <div class="dash-change" data-en="From data to decisions" data-ar="من البيانات إلى القرارات">
+              From data to decisions
+            </div>
+          </div>
+
+          <div class="chart" aria-hidden="true">
+            <i class="bar" style="--h:38%;--delay:.1s"></i>
+            <i class="bar" style="--h:56%;--delay:.2s"></i>
+            <i class="bar" style="--h:47%;--delay:.3s"></i>
+            <i class="bar" style="--h:75%;--delay:.4s"></i>
+            <i class="bar" style="--h:61%;--delay:.5s"></i>
+            <i class="bar" style="--h:88%;--delay:.6s"></i>
+            <i class="bar" style="--h:72%;--delay:.7s"></i>
+            <i class="bar" style="--h:100%;--delay:.8s"></i>
+          </div>
+
+          <div class="dash-bottom">
+            <div class="mini">
+              <b>01</b>
+              <span data-en="Discover risk" data-ar="اكتشاف المخاطر">Discover risk</span>
+            </div>
+            <div class="mini">
+              <b>02</b>
+              <span data-en="Understand why" data-ar="فهم الأسباب">Understand why</span>
+            </div>
+            <div class="mini">
+              <b>03</b>
+              <span data-en="Take action" data-ar="اتخاذ الإجراء">Take action</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="float-tag" data-en="✦ Insight that moves you forward" data-ar="✦ رؤى تقودك إلى الأمام">
+          ✦ Insight that moves you forward
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= FEATURES SECTION ======================= -->
+    <section class="section reveal">
+      <div class="section-head">
+        <div class="kicker" data-en="WHAT MAKES BASEERA DIFFERENT" data-ar="ما الذي يميز بصيرة؟">
+          WHAT MAKES BASEERA DIFFERENT
+        </div>
+        <h2 data-en="From customer data to confident action" data-ar="من بيانات العملاء إلى قرارات واثقة">
+          From customer data to confident action
+        </h2>
+        <p
+          data-en="A practical way to bring risk signals, behavioural context, and retention priorities into one clear view."
+          data-ar="طريقة عملية تجمع مؤشرات المخاطر وسياق سلوك العملاء وأولويات الاحتفاظ بهم في رؤية واحدة واضحة.">
+          A practical way to bring risk signals, behavioural context, and retention priorities into one clear view.
+        </p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="iconbox">◉</div>
+          <h3 data-en="Foresight | Early signals" data-ar="رؤية استباقية | مؤشرات مبكرة">
+            Foresight | Early signals
+          </h3>
+          <p
+            data-en="Identify customers with elevated churn-risk estimates early, so teams can prioritise timely follow-up."
+            data-ar="اكتشف العملاء الذين تشير البيانات إلى ارتفاع مخاطر فقدانهم، لتتمكن الفرق من ترتيب المتابعة في الوقت المناسب.">
+            Identify customers with elevated churn-risk estimates early, so teams can prioritise timely follow-up.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="iconbox">⌕</div>
+          <h3 data-en="Clarity | Understand the drivers" data-ar="وضوح | فهم العوامل">
+            Clarity | Understand the drivers
+          </h3>
+          <p
+            data-en="Explore factors associated with customer behaviour, including contract, billing, tenure, and services."
+            data-ar="استكشف العوامل المرتبطة بسلوك العملاء، بما فيها العقود والفواتير ومدة الاشتراك والخدمات.">
+            Explore factors associated with customer behaviour, including contract, billing, tenure, and services.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="iconbox">↗</div>
+          <h3 data-en="Action | Retention priorities" data-ar="إجراء | أولويات الاحتفاظ">
+            Action | Retention priorities
+          </h3>
+          <p
+            data-en="Turn risk signals into prioritised retention actions that teams can review, test, measure, and refine."
+            data-ar="حوّل مؤشرات المخاطر إلى إجراءات احتفاظ مرتبة يمكن للفرق مراجعتها واختبارها وقياسها وتحسينها.">
+            Turn risk signals into prioritised retention actions that teams can review, test, measure, and refine.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================= TRUST & DISCLAIMER ======================= -->
+    <section class="trust reveal">
+      <div class="trust-mark">
+        بَصيرة<br>
+        <span style="font-size:1rem;color:#078c9b">BASEERAAI</span>
+      </div>
+      <p
+        data-en="Baseera means insight: the ability to understand what the data may be telling us. The platform uses customer records and a trained churn model to estimate risk and surface patterns. AI outputs are estimates—not guarantees or proof of causation—and should be reviewed by people before decisions are made."
+        data-ar="تعني بصيرة عمق الفهم والقدرة على قراءة ما قد تكشفه البيانات. تستخدم المنصة سجلات العملاء ونموذجاً مدرّباً لتقدير المخاطر وإظهار الأنماط. مخرجات الذكاء الاصطناعي تقديرات وليست ضمانات أو إثباتاً لعلاقة سببية، ويجب أن تخضع للمراجعة البشرية قبل اتخاذ القرارات.">
+        Baseera means insight: the ability to understand what the data may be telling us. The platform uses customer records and a trained churn model to estimate risk and surface patterns. AI outputs are estimates—not guarantees or proof of causation—and should be reviewed by people before decisions are made.
+      </p>
+    </section>
+
+    <!-- ======================= HOW IT WORKS SECTION ======================= -->
+    <section class="section reveal" id="how">
+      <div class="section-head">
+        <div class="kicker" data-en="SIMPLE BY DESIGN" data-ar="مصممة لتكون سهلة وواضحة">
+          SIMPLE BY DESIGN
+        </div>
+        <h2 data-en="A clear path from upload to action" data-ar="خطوات واضحة من رفع البيانات إلى اتخاذ القرار">
+          A clear path from upload to action
+        </h2>
+        <p
+          data-en="Bring your customer data into a workflow designed to support exploration and practical follow-up."
+          data-ar="أدخل بيانات عملائك إلى مسار عمل يساعدك على التحليل والمتابعة العملية.">
+          Bring your customer data into a workflow designed to support exploration and practical follow-up.
+        </p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="num">01</div>
+          <h3 data-en="Provide your data" data-ar="أدخل بياناتك">Provide your data</h3>
+          <p
+            data-en="Upload a supported customer CSV or Excel file inside the workspace."
+            data-ar="ارفع ملف بيانات العملاء بصيغة CSV أو Excel داخل مساحة العمل.">
+            Upload a supported customer CSV or Excel file inside the workspace.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="num">02</div>
+          <h3 data-en="Explore customer risk" data-ar="استكشف مخاطر العملاء">Explore customer risk</h3>
+          <p
+            data-en="Review churn-risk estimates, data coverage, customer segments, and model evaluation where labels are available."
+            data-ar="راجع تقديرات مخاطر فقدان العملاء وتغطية البيانات وشرائح العملاء وتقييم النموذج عند توفر النتائج الفعلية.">
+            Review churn-risk estimates, data coverage, customer segments, and model evaluation where labels are available.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="num">03</div>
+          <h3 data-en="Prioritise next steps" data-ar="حدّد الخطوات التالية">Prioritise next steps</h3>
+          <p
+            data-en="Organise follow-ups, monitor selected accounts, and revisit results after each data refresh."
+            data-ar="نظّم المتابعات وراقب الحسابات المختارة وراجع النتائج بعد كل تحديث للبيانات.">
+            Organise follow-ups, monitor selected accounts, and revisit results after each data refresh.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= BOTTOM CTA ======================= -->
+    <section class="section reveal" style="text-align:center;padding-top:10px;padding-bottom:65px">
+      <h2
+        data-en="Ready to see your customer data differently?"
+        data-ar="هل أنت مستعد لرؤية بيانات عملائك بطريقة مختلفة؟">
+        Ready to see your customer data differently?
+      </h2>
+      <p style="color:var(--muted);margin:0 auto 22px"
+        data-en="Step into BaseeraAI and turn customer signals into clearer next steps."
+        data-ar="ابدأ مع بصيرة وحوّل مؤشرات العملاء إلى خطوات أوضح.">
+        Step into BaseeraAI and turn customer signals into clearer next steps.
+      </p>
+      <a class="primary-btn" href="access.html" id="bottomLaunch">
+        <span data-en="Explore the workspace" data-ar="اكتشف مساحة العمل">Explore the workspace</span>
+        <span>↗</span>
+      </a>
+    </section>
+  </main>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="wrap">
+    <div class="foot">
+      <span>© <span id="year"></span> بَصيرة | BaseeraAI</span>
+      <span
+        data-en="Evidence-led customer intelligence. Human-reviewed decisions."
+        data-ar="ذكاء العملاء المستند إلى الأدلة. والقرار النهائي بمراجعة بشرية.">
+        Evidence-led customer intelligence. Human-reviewed decisions.
+      </span>
+    </div>
+  </footer>
+
+  <!-- ======================= JAVASCRIPT ======================= -->
+  <script>
+    // Target page for launch buttons (points to the email login & privacy gate page)
+    const ACCESS_PAGE_URL = "access.html";
+
+    // Attach language parameter to launch buttons so access.html matches current language
+    const launchLinks = [
+      document.getElementById("launchLink"),
+      document.getElementById("bottomLaunch")
+    ];
+
+    function updateLaunchLinks(lang) {
+      launchLinks.forEach((link) => {
+        if (!link) return;
+        link.href = `${ACCESS_PAGE_URL}?lang=${lang}`;
+      });
+    }
+
+    // Language toggle handler (English / Arabic with RTL support)
+    let language = "en";
+    const toggle = document.getElementById("langToggle");
+
+    function setLanguage(next) {
+      language = next;
+      const ar = next === "ar";
+
+      document.documentElement.lang = next;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.body.dir = ar ? "rtl" : "ltr";
+
+      document.querySelectorAll("[data-en][data-ar]").forEach((el) => {
+        el.innerHTML = ar ? el.dataset.ar : el.dataset.en;
+      });
+
+      toggle.textContent = ar ? "English" : "العربية";
+      toggle.setAttribute("aria-label", ar ? "Switch to English" : "التبديل إلى الإنجليزية");
+
+      updateLaunchLinks(next);
+    }
+
+    toggle.addEventListener("click", () => {
+      setLanguage(language === "en" ? "ar" : "en");
+    });
+
+    // Dynamic footer year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Show confirmation banner if redirected back with ?confirmed=1
+    if (new URLSearchParams(location.search).get("confirmed") === "1") {
+      document.getElementById("confirmedNotice").style.display = "block";
+    }
+
+    // Add shadow to sticky header on scroll
+    const header = document.getElementById("siteHeader");
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 8);
+    }, { passive: true });
+
+    // Scroll reveal animation observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Initialize launch button links on first load
+    updateLaunchLinks(language);
+  </script>
+</body>
+</html>

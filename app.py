@@ -11,22 +11,28 @@ import streamlit as st
 
 import churn_engine as eng
 import churn_lib as lib
-from churn_lib import ADDON_SERVICES, AUTOPAY_METHODS
+from churn_lib import ADDON_SERVICES
 
 BASE_DIR = Path(__file__).resolve().parent
 ART = BASE_DIR / "artifacts"
 MODELS_DIR = BASE_DIR / "models"
 ASSETS_DIR = BASE_DIR / "assets"
 
-NAVY, TEAL, CYAN, CORAL, GOLD, INK = "#071a2b", "#08b7c7", "#43d7e6", "#E76F51", "#E9C46A", "#10283d"
+NAVY, TEAL, CORAL, GOLD, INK = "#071a2b", "#08b7c7", "#E76F51", "#E9C46A", "#10283d"
 HOME, ANALYZE, SINGLE, WATCH, PROFILE = "home", "analyze", "single", "watch", "profile"
 TIER_COLORS = alt.Scale(domain=["High", "Medium", "Low"], range=[CORAL, GOLD, TEAL])
 
-# رابط صفحة الاندكس (يمكن ضبطه في .streamlit/secrets.toml أو متغيرات البيئة)
-try:
-    INDEX_URL = st.secrets.get("BASEERA_INDEX_URL", None) or os.getenv("BASEERA_INDEX_URL", "index.html")
-except Exception:
-    INDEX_URL = os.getenv("BASEERA_INDEX_URL", "index.html")
+
+def resolve_index_url() -> str:
+    try:
+        secret_url = st.secrets.get("BASEERA_INDEX_URL", None)
+    except Exception:
+        secret_url = None
+    url = (secret_url or os.getenv("BASEERA_INDEX_URL") or "index.html").strip()
+    return url
+
+
+INDEX_URL = resolve_index_url()
 
 
 def logo_data_uri(path: Path):
@@ -46,7 +52,7 @@ st.set_page_config(
 )
 
 # -----------------------------------------------------------------------------
-# Query Parameters & Session State (from access.html)
+# Query Parameters & Session State
 # -----------------------------------------------------------------------------
 try:
     _qp = st.query_params
@@ -71,26 +77,26 @@ if "profile_email" not in st.session_state:
     st.session_state.profile_email = _qp_email.strip() if _qp_email else "—"
 
 # -----------------------------------------------------------------------------
-# Localization Dictionary (English & Arabic)
+# Localization
 # -----------------------------------------------------------------------------
 LANG = {
     "English": {
-        "brand_sub": "BaseeraAI",
         "home": "Home",
         "analyze": "Analyze Data",
         "single": "Single Customer",
         "watch": "Watchlist",
         "profile": "Profile",
         "exit": "Exit",
+        "clear_session": "Reset session",
         "lang_toggle": "العربية",
         "hero_badge": "CUSTOMER INTELLIGENCE • POWERED BY AI",
         "hero_title": "See the signals.<br><span class='accent'>Understand your customers.</span>",
         "hero_desc": "BaseeraAI turns customer data into clearer insight—helping teams identify churn risk, understand behavioural patterns, and make more informed retention decisions.",
         "confirmed": "Your access has been confirmed. Welcome to the active BaseeraAI workspace.",
-        "cta_analyze": "Analyze my data ↗",
+        "cta_analyze": "Analyze my data",
         "cta_demo": "See a live demo",
         "dash_title": "Customer overview",
-        "dash_live": "● LIVE INSIGHT",
+        "dash_live": "LIVE INSIGHT",
         "dash_label": "Customer intelligence snapshot",
         "dash_sub": "From data to decisions",
         "dash_m1": "Discover risk",
@@ -142,24 +148,25 @@ LANG = {
         "industry": "Business category",
         "currency": "Currency label",
         "footer_right": "Evidence-led customer intelligence. Human-reviewed decisions.",
+        "exit_local_hint": "Set BASEERA_INDEX_URL in .streamlit/secrets.toml to your public landing page URL so Exit can open it directly.",
     },
     "العربية": {
-        "brand_sub": "BaseeraAI",
         "home": "الرئيسية",
         "analyze": "تحليل البيانات",
         "single": "عميل واحد",
         "watch": "المتابعة",
         "profile": "الحساب",
         "exit": "خروج",
+        "clear_session": "تصفير الجلسة",
         "lang_toggle": "English",
         "hero_badge": "ذكاء العملاء • مدعوم بالذكاء الاصطناعي",
         "hero_title": "اقرأ المؤشرات.<br><span class='accent'>وافهم عملاءك بعمق.</span>",
         "hero_desc": "تحوّل بصيرة بيانات العملاء إلى رؤى أوضح؛ فتساعد الفرق على اكتشاف مخاطر فقدان العملاء، وفهم أنماط سلوكهم، واتخاذ قرارات أكثر وعياً لتعزيز الاحتفاظ بهم.",
         "confirmed": "تم تأكيد دخولك بنجاح. أهلاً بك في مساحة عمل بَصيرة.",
-        "cta_analyze": "ابدأ تحليل بياناتي ↗",
+        "cta_analyze": "ابدأ تحليل بياناتي",
         "cta_demo": "جرّب بيانات توضيحية",
         "dash_title": "نظرة عامة على العملاء",
-        "dash_live": "● LIVE INSIGHT",
+        "dash_live": "LIVE INSIGHT",
         "dash_label": "ملخص ذكاء العملاء",
         "dash_sub": "من البيانات إلى القرارات",
         "dash_m1": "اكتشاف المخاطر",
@@ -211,6 +218,7 @@ LANG = {
         "industry": "قطاع الأعمال",
         "currency": "العملة",
         "footer_right": "ذكاء العملاء المستند إلى الأدلة. والقرار النهائي بمراجعة بشرية.",
+        "exit_local_hint": "أضف BASEERA_INDEX_URL في .streamlit/secrets.toml برابط صفحة الاندكس العامة حتى يعمل زر الخروج مباشرة.",
     },
 }
 
@@ -223,26 +231,18 @@ def tr(key):
     return LANG[st.session_state.language].get(key, key)
 
 
-def toggle_language():
-    st.session_state.language = "English" if is_ar() else "العربية"
-
-
 def go(page: str):
     st.session_state["nav"] = page
 
 
-def exit_to_index():
+def reset_session_data():
     for k in ("data", "analysis", "analysis_sig", "analysis_demo", "watchlist"):
         st.session_state.pop(k, None)
-    st.markdown(
-        f'<meta http-equiv="refresh" content="0; url={INDEX_URL}">'
-        f'<script>window.top.location.href = {json.dumps(INDEX_URL)};</script>',
-        unsafe_allow_html=True,
-    )
+    st.session_state.nav = HOME
 
 
 # -----------------------------------------------------------------------------
-# Global Styles (Faithful to index.html)
+# Calm, High-Contrast Styles
 # -----------------------------------------------------------------------------
 _dir = "rtl" if is_ar() else "ltr"
 _font = "'Cairo', 'Tahoma', Arial, sans-serif" if is_ar() else "'DM Sans', 'Manrope', sans-serif"
@@ -254,16 +254,15 @@ st.markdown(f"""
 :root {{
   --navy: #071a2b;
   --teal: #08b7c7;
-  --cyan: #43d7e6;
   --ink: #10283d;
-  --muted: #647b8d;
-  --line: #dce8ee;
-  --paper: #f5fafc;
+  --muted: #52697a;
+  --line: #d6e4eb;
+  --paper: #f4f8fa;
 }}
 
 html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
   background: var(--paper) !important;
-  color: var(--ink);
+  color: var(--ink) !important;
   font-family: {_font};
   direction: {_dir};
 }}
@@ -283,296 +282,232 @@ header[data-testid="stHeader"] {{
 }}
 
 .block-container {{
-  padding-top: 1.1rem;
-  padding-bottom: 3rem;
+  padding-top: 1rem;
+  padding-bottom: 2.5rem;
   max-width: 1180px;
 }}
 
-/* Sticky header bar */
+/* Sticky top bar */
 [data-testid="stMainBlockContainer"] > div > div > div[data-testid="stHorizontalBlock"]:first-of-type {{
   position: sticky;
-  top: 12px;
+  top: 10px;
   z-index: 999;
-  background: rgba(247, 251, 253, 0.94);
-  backdrop-filter: blur(18px);
-  border: 1px solid #dce8eea8;
-  border-radius: 20px;
-  padding: 0.55rem 1rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 8px 30px rgba(8, 40, 61, 0.08);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.45rem 0.85rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 6px 22px rgba(7, 26, 43, 0.06);
   align-items: center;
 }}
 
-[data-testid="stHorizontalBlock"]:first-of-type .stButton > button {{
-  border-radius: 12px;
-  font-weight: 800;
-  font-size: 0.85rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid #dce8ee;
-  background: #ffffff;
-  color: #071a2b;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+.stButton > button, .stLinkButton > a {{
+  border-radius: 11px !important;
+  font-weight: 700 !important;
+  font-size: 0.86rem !important;
+  border: 1px solid var(--line) !important;
+  background: #ffffff !important;
+  color: var(--navy) !important;
+  white-space: nowrap !important;
 }}
 
-[data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover {{
-  border-color: #08b7c7;
-  transform: translateY(-1px);
+.stButton > button[kind="primary"] {{
+  background: var(--navy) !important;
+  color: #ffffff !important;
+  border-color: var(--navy) !important;
 }}
 
-[data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"] {{
-  background: #071a2b;
-  color: #ffffff;
-  border-color: #071a2b;
-}}
-
-.brand-box {{
+.logo-wrap {{
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  min-height: 42px;
 }}
 
-.brand-box strong {{
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #071a2b;
-  line-height: 1.1;
-}}
-
-.brand-box small {{
+.logo-wrap img {{
+  height: 40px;
+  width: auto;
+  max-width: 165px;
+  object-fit: contain;
   display: block;
-  font-size: 0.72rem;
-  color: #647b8d;
-  font-weight: 700;
-  font-family: 'DM Sans', sans-serif;
 }}
 
-.hero-wrap {{
-  background: radial-gradient(circle at 78% 18%, rgba(11, 130, 155, 0.35), transparent 32%),
-              linear-gradient(120deg, #061827 0%, #0b2940 55%, #0a3b50 100%);
-  border-radius: 30px;
-  padding: 2.5rem;
-  color: #fff;
-  box-shadow: 0 28px 75px rgba(8, 40, 61, 0.2);
-  margin-bottom: 1.4rem;
+/* Hero card (single self-contained dark surface) */
+.hero-card {{
+  background: linear-gradient(125deg, #061827 0%, #0b2940 60%, #0c3d52 100%);
+  border-radius: 24px;
+  padding: 2.1rem 2.2rem;
+  color: #ffffff;
+  box-shadow: 0 18px 45px rgba(7, 26, 43, 0.14);
+  margin-bottom: 1rem;
 }}
 
-.eyebrow {{
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border: 1px solid rgba(108, 229, 237, 0.35);
-  background: rgba(48, 201, 213, 0.14);
-  color: #baf8fb;
+.hero-badge {{
+  display: inline-block;
+  padding: 5px 12px;
   border-radius: 999px;
+  background: rgba(67, 215, 230, 0.16);
+  border: 1px solid rgba(108, 229, 237, 0.4);
+  color: #c8f9fc;
   font-size: 0.76rem;
+  font-weight: 700;
+}}
+
+.hero-card h1 {{
+  color: #ffffff !important;
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
   font-weight: 800;
+  line-height: 1.2;
+  margin: 0.85rem 0 0.75rem;
 }}
 
-.pulse {{
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #4ce2d6;
+.hero-card h1 .accent {{
+  color: #5ce1d6;
 }}
 
-.hero-wrap h1 {{
-  font-size: clamp(2.1rem, 3.8vw, 3.2rem);
-  font-weight: 800;
-  line-height: 1.18;
-  margin: 1rem 0 0.85rem;
-  color: #fff;
-}}
-
-.hero-wrap h1 .accent {{
-  background: linear-gradient(90deg, #50e1e6, #61b7f4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}}
-
-.hero-wrap p {{
-  color: #d3e6ee;
-  font-size: 1.03rem;
+.hero-card p {{
+  color: #dcebf2 !important;
+  font-size: 1rem;
   line-height: 1.7;
   margin: 0;
 }}
 
-.dash-card {{
-  background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
-  border: 1px solid rgba(199, 247, 255, 0.24);
-  border-radius: 22px;
-  padding: 1.25rem;
-  box-shadow: 0 24px 60px rgba(2, 14, 27, 0.45);
-}}
-
-.dash-head {{
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 800;
-  font-size: 0.85rem;
-  color: #eafcff;
-}}
-
-.dash-live {{
-  font-size: 0.68rem;
-  color: #70f1d5;
-  background: rgba(86, 229, 195, 0.14);
-  border: 1px solid rgba(86, 229, 195, 0.35);
-  border-radius: 999px;
-  padding: 3px 9px;
-}}
-
-.dash-stat {{
-  margin: 0.9rem 0;
-  padding: 0.9rem 1rem;
-  border-radius: 14px;
+.hero-side {{
   background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  padding: 1.2rem;
+  color: #ffffff;
 }}
 
-.dash-num {{
+.hero-side .big {{
   font-size: 2rem;
   font-weight: 800;
-  color: #fff;
-  line-height: 1.1;
+  color: #ffffff;
+  margin: 0.25rem 0;
 }}
 
-.dash-bars {{
+.hero-side .sub {{
+  font-size: 0.82rem;
+  color: #75ead7;
+  font-weight: 700;
+}}
+
+.bars-row {{
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  height: 82px;
-  padding-top: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.2);
+  gap: 6px;
+  height: 64px;
+  margin-top: 0.9rem;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }}
 
-.dash-bar {{
+.bars-row i {{
   flex: 1;
-  border-radius: 6px 6px 2px 2px;
+  border-radius: 5px 5px 2px 2px;
   background: linear-gradient(180deg, #5ce3e3, #278bc2);
 }}
 
-.dash-mini {{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 0.85rem;
-}}
-
-.dash-mini div {{
-  background: rgba(255,255,255,0.08);
-  border-radius: 10px;
-  padding: 8px;
-  text-align: center;
-}}
-
-.dash-mini b {{ display: block; font-size: 0.95rem; color: #fff; }}
-.dash-mini span {{ font-size: 0.68rem; color: #c1d8e2; }}
-
 .surface-card {{
-  background: #fff;
+  background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 1.35rem 1.45rem;
-  box-shadow: 0 7px 26px rgba(8, 40, 61, 0.05);
+  border-radius: 18px;
+  padding: 1.2rem 1.3rem;
   height: 100%;
 }}
 
 .surface-card h4 {{
   margin: 0.45rem 0 0.35rem;
   color: var(--navy);
-  font-size: 1.04rem;
+  font-size: 1rem;
   font-weight: 800;
 }}
 
 .surface-card p {{
   margin: 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }}
 
 .step-badge {{
   display: inline-flex;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #e0f8f8;
-  color: #087f91;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #e3f6f8;
+  color: #077d8d;
   font-weight: 800;
   align-items: center;
   justify-content: center;
 }}
 
 .trust-banner {{
-  background: linear-gradient(120deg, #e9f8fa, #eef5ff);
-  border: 1px solid #cce8ed;
-  border-radius: 22px;
-  padding: 1.5rem 1.75rem;
-  margin: 1.35rem 0;
-  color: #38566a;
-  line-height: 1.75;
+  background: #eaf4f8;
+  border: 1px solid #cce0e8;
+  border-radius: 18px;
+  padding: 1.2rem 1.4rem;
+  margin: 1.15rem 0;
+  color: #284354;
+  line-height: 1.7;
 }}
 
 .kpi {{
-  background: #fff;
+  background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 1rem 1.15rem;
-  box-shadow: 0 6px 20px rgba(8, 40, 61, 0.04);
+  border-radius: 16px;
+  padding: 0.95rem 1.1rem;
 }}
 
 .kpi .l {{ font-size: 0.76rem; font-weight: 700; color: var(--muted); }}
-.kpi .v {{ font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1.25; }}
-.kpi .s {{ font-size: 0.8rem; color: var(--muted); }}
-.kpi.bad .v {{ color: #E76F51; }}
-.kpi.good .v {{ color: #087f91; }}
+.kpi .v {{ font-size: 1.45rem; font-weight: 800; color: var(--navy); line-height: 1.25; }}
+.kpi .s {{ font-size: 0.78rem; color: var(--muted); }}
+.kpi.bad .v {{ color: #c84b31; }}
+.kpi.good .v {{ color: #077d8d; }}
 
 .exec-brief {{
-  background: linear-gradient(120deg, #061827 0%, #0b2940 55%, #0a3b50 100%);
-  border-radius: 24px;
-  padding: 1.5rem;
-  color: #fff;
-  margin: 0.8rem 0 1.25rem;
-  box-shadow: 0 18px 45px rgba(8, 40, 61, 0.14);
+  background: linear-gradient(125deg, #061827 0%, #0b2940 60%, #0c3d52 100%);
+  border-radius: 20px;
+  padding: 1.35rem 1.45rem;
+  color: #ffffff;
+  margin: 0.75rem 0 1.1rem;
 }}
 
-.exec-brief h3 {{ margin: 0 0 0.9rem; color: #5ce1d6; font-weight: 800; }}
-.exec-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }}
+.exec-brief h3 {{ margin: 0 0 0.8rem; color: #5ce1d6; font-weight: 800; }}
+.exec-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }}
 .exec-item {{
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 16px;
-  padding: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 0.9rem;
 }}
-.exec-item small {{ display: block; color: #9be8ee; font-weight: 700; margin-bottom: 0.3rem; }}
-.exec-item div {{ color: #f1f8fb; font-size: 0.92rem; line-height: 1.55; }}
+.exec-item small {{ display: block; color: #9be8ee; font-weight: 700; margin-bottom: 0.25rem; }}
+.exec-item div {{ color: #f2f8fb; font-size: 0.9rem; line-height: 1.55; }}
 
 .rec {{
-  background: #fff;
+  background: #ffffff;
   border: 1px solid var(--line);
-  border-inline-start: 5px solid #08b7c7;
-  border-radius: 16px;
-  padding: 1rem 1.2rem;
-  margin-bottom: 0.8rem;
+  border-inline-start: 4px solid var(--teal);
+  border-radius: 14px;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 0.75rem;
 }}
-.rec.campaign {{ border-inline-start-color: #E76F51; }}
-.rec.data {{ border-inline-start-color: #E9C46A; }}
-.rec b {{ display: block; color: var(--navy); font-size: 1rem; margin-bottom: 0.25rem; }}
-.rec div {{ color: var(--muted); font-size: 0.92rem; }}
+.rec.campaign {{ border-inline-start-color: #c84b31; }}
+.rec.data {{ border-inline-start-color: #b78916; }}
+.rec b {{ display: block; color: var(--navy); margin-bottom: 0.2rem; }}
+.rec div {{ color: var(--muted); font-size: 0.9rem; }}
 
 .site-footer {{
-  margin-top: 2.5rem;
-  padding-top: 1.2rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }}
 
 @media (max-width: 820px) {{
@@ -583,7 +518,7 @@ header[data-testid="stHeader"] {{
 
 
 # -----------------------------------------------------------------------------
-# Model Loading Helpers
+# Model Loading
 # -----------------------------------------------------------------------------
 class LegacyColumnAlignedModel:
     def __init__(self, estimator, columns):
@@ -637,7 +572,7 @@ def load_artifacts():
     model_path, columns_path = MODELS_DIR / "churn_model.pkl", MODELS_DIR / "model_columns.pkl"
     if model_path.exists() and columns_path.exists():
         return LegacyColumnAlignedModel(joblib.load(model_path), joblib.load(columns_path)), _legacy_metadata()
-    raise FileNotFoundError("Expected artifacts/churn_pipeline.joblib + metadata.json, or models/churn_model.pkl + model_columns.pkl.")
+    raise FileNotFoundError("Missing model artifacts.")
 
 
 try:
@@ -668,28 +603,18 @@ def chart_style(ch, height=280):
     )
 
 
-def render_brand_html() -> str:
-    if LOGO_URI:
-        img_tag = (
-            f'<img src="{LOGO_URI}" alt="BaseeraAI Logo" '
-            f'style="width:42px;height:42px;border-radius:12px;object-fit:cover;flex-shrink:0;" />'
-        )
-    else:
-        img_tag = '<div class="step-badge">ب</div>'
-    return (
-        f'<div class="brand-box">{img_tag}'
-        f'<div><strong>بَصيرة</strong><small>{tr("brand_sub")}</small></div></div>'
-    )
-
-
 # -----------------------------------------------------------------------------
-# Sticky Top Navbar (Logo + Navigation + Language + Exit)
+# Sticky Top Navbar
 # -----------------------------------------------------------------------------
 c_brand, c_home, c_ana, c_sin, c_wat, c_pro, c_lang, c_exit = st.columns(
-    [2.1, 0.9, 1.25, 1.2, 0.95, 0.85, 0.9, 0.85]
+    [1.8, 0.9, 1.25, 1.2, 0.95, 0.85, 0.9, 0.9]
 )
+
 with c_brand:
-    html(render_brand_html())
+    if LOGO_URI:
+        html(f'<div class="logo-wrap"><img src="{LOGO_URI}" alt="BaseeraAI" /></div>')
+    else:
+        html('<div class="logo-wrap"><strong>بَصيرة</strong></div>')
 
 for col, key, label in [
     (c_home, HOME, tr("home")),
@@ -708,11 +633,21 @@ for col, key, label in [
     )
 
 if c_lang.button(tr("lang_toggle"), key="nav_lang", use_container_width=True):
-    toggle_language()
+    st.session_state.language = "English" if is_ar() else "العربية"
     st.rerun()
 
-if c_exit.button(tr("exit"), key="nav_exit", use_container_width=True):
-    exit_to_index()
+with c_exit:
+    is_full_url = INDEX_URL.startswith(("http://", "https://"))
+    if is_full_url:
+        st.link_button(tr("exit"), INDEX_URL, use_container_width=True)
+    else:
+        if st.button(tr("exit"), key="nav_exit", use_container_width=True):
+            reset_session_data()
+            st.session_state["exit_notice"] = True
+            st.rerun()
+
+if st.session_state.pop("exit_notice", False):
+    st.info(tr("exit_local_hint"))
 
 with st.sidebar:
     st.markdown("**بَصيرة | BaseeraAI**")
@@ -722,6 +657,9 @@ with st.sidebar:
         ["Small Business / SME", "Telecommunications", "Electronics & Retail", "Other / Custom Industry"],
         key="industry",
     )
+    if st.button(tr("clear_session"), use_container_width=True):
+        reset_session_data()
+        st.rerun()
     st.caption(f"Model: {META['model_name']} ({META['trained_at'][:10]})")
 
 
@@ -731,47 +669,48 @@ with st.sidebar:
 def page_home():
     m = META["holdout_metrics"]
     bars_heights = [38, 56, 47, 75, 61, 88, 72, 100]
-    bars_html = "".join(f'<i class="dash-bar" style="height:{h}%"></i>' for h in bars_heights)
+    bars_html = "".join(f'<i style="height:{h}%"></i>' for h in bars_heights)
 
-    html('<div class="hero-wrap">')
-    left, right = st.columns([1.15, 0.85], gap="large", vertical_alignment="center")
-    with left:
-        html(f"""
-        <div class="eyebrow"><span class="pulse"></span><span>{tr("hero_badge")}</span></div>
-        <h1>{tr("hero_title")}</h1>
-        <p>{tr("hero_desc")}</p>
-        """)
-        b1, b2 = st.columns([1.15, 1])
-        b1.button(tr("cta_analyze"), type="primary", on_click=go, args=(ANALYZE,), use_container_width=True)
-        b2.button(tr("cta_demo"), on_click=lambda: (go(ANALYZE), st.session_state.update(want_demo=True)), use_container_width=True)
-    with right:
-        html(f"""
-        <div class="dash-card">
-          <div class="dash-head"><span>{tr("dash_title")}</span><span class="dash-live">{tr("dash_live")}</span></div>
-          <div class="dash-stat">
-            <div style="font-size:0.75rem;color:#c5dbe4">{tr("dash_label")}</div>
-            <div class="dash-num">360°</div>
-            <div style="font-size:0.76rem;color:#75ead7;font-weight:700">{tr("dash_sub")}</div>
+    html(f"""
+    <div class="hero-card">
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:1.5rem;align-items:center;">
+        <div>
+          <span class="hero-badge">{tr("hero_badge")}</span>
+          <h1>{tr("hero_title")}</h1>
+          <p>{tr("hero_desc")}</p>
+        </div>
+        <div class="hero-side">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;">
+            <span>{tr("dash_title")}</span>
+            <span style="color:#75ead7;">{tr("dash_live")}</span>
           </div>
-          <div class="dash-bars">{bars_html}</div>
-          <div class="dash-mini">
-            <div><b>01</b><span>{tr("dash_m1")}</span></div>
-            <div><b>02</b><span>{tr("dash_m2")}</span></div>
-            <div><b>03</b><span>{tr("dash_m3")}</span></div>
+          <div class="big">360°</div>
+          <div class="sub">{tr("dash_sub")}</div>
+          <div class="bars-row">{bars_html}</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:0.75rem;text-align:center;font-size:0.75rem;">
+            <div><b>01</b><div style="color:#c9dde6;">{tr("dash_m1")}</div></div>
+            <div><b>02</b><div style="color:#c9dde6;">{tr("dash_m2")}</div></div>
+            <div><b>03</b><div style="color:#c9dde6;">{tr("dash_m3")}</div></div>
           </div>
         </div>
-        """)
-    html('</div>')
+      </div>
+    </div>
+    """)
 
     if _confirmed:
         st.success(tr("confirmed"))
 
+    b1, b2, _ = st.columns([1.2, 1.2, 2.6])
+    b1.button(tr("cta_analyze"), type="primary", on_click=go, args=(ANALYZE,), use_container_width=True)
+    b2.button(tr("cta_demo"), on_click=lambda: (go(ANALYZE), st.session_state.update(want_demo=True)), use_container_width=True)
+
+    st.markdown("")
     pcols = st.columns(3, gap="medium")
     for col, (title, desc) in zip(pcols, LANG[st.session_state.language]["pillars"]):
         with col:
             html(f'<div class="surface-card"><div class="step-badge">◉</div><h4>{title}</h4><p>{desc}</p></div>')
 
-    html(f'<div class="trust-banner"><strong style="color:#071a2b">بَصيرة | BASEERAAI — </strong>{tr("trust_text")}</div>')
+    html(f'<div class="trust-banner"><strong>بَصيرة | BASEERAAI — </strong>{tr("trust_text")}</div>')
 
     st.markdown(f"### {tr('how_title')}")
     scols = st.columns(3, gap="medium")
@@ -1095,9 +1034,9 @@ def page_profile():
     st.caption(tr("profile_sub"))
     c1, c2 = st.columns(2, gap="medium")
     with c1:
-        html(f'<div class="surface-card"><div style="color:#647b8d;font-size:0.8rem">{"Name" if not is_ar() else "الاسم"}</div><h4>{st.session_state.profile_name}</h4><p>{st.session_state.profile_email}</p></div>')
+        html(f'<div class="surface-card"><div style="color:#52697a;font-size:0.8rem">{"Name" if not is_ar() else "الاسم"}</div><h4>{st.session_state.profile_name}</h4><p>{st.session_state.profile_email}</p></div>')
     with c2:
-        html(f'<div class="surface-card"><div style="color:#647b8d;font-size:0.8rem">{tr("industry")}</div><h4>{st.session_state.industry}</h4><p>{"Active session" if not is_ar() else "جلسة نشطة"}</p></div>')
+        html(f'<div class="surface-card"><div style="color:#52697a;font-size:0.8rem">{tr("industry")}</div><h4>{st.session_state.industry}</h4><p>{"Active session" if not is_ar() else "جلسة نشطة"}</p></div>')
     st.markdown("")
     st.caption(tr("profile_note"))
 

@@ -12,4 +12,3 @@ headless = true
 
 [browser]
 gatherUsageStats = false
-BASEERA_INDEX_URL = "https://YOUR-USERNAME.github.io/YOUR-REPO/index.html"

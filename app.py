@@ -1,5 +1,4 @@
 """Customer Retention Intelligence - Streamlit app (BaseeraAI | بَصيرة).
-
 Features:
 - Sticky Top Navbar matching the BaseeraAI landing page (logo, navigation, language toggle).
 - Seamless query-parameter intake from access.html (?confirmed=1&lang=ar|en&email=...&name=...).
